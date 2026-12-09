@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Materiale Explorator Digital</title>
+<style>
+:root{--ink:#14213D;--muted:#42547A;--red:#D62828;--green:#178A4C;--sun:#FFC933;
+  --display:"Fredoka","Segoe UI Rounded","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;color-scheme:light}
+@page{size:A4 portrait;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#8FA3BF;color:var(--ink);font-family:var(--body);font-weight:600}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--display);line-height:1.15}
+
+.bar{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar button{font:inherit;font-weight:800;border:0;border-radius:99px;padding:10px 18px;cursor:pointer;background:var(--sun);color:var(--ink)}
+.bar label{display:flex;gap:6px;align-items:center;margin-left:auto}
+.bar p{flex-basis:100%;font-size:14px;font-weight:600;opacity:.9}
+.sectitle{max-width:210mm;margin:26px auto 0;padding:0 10px;font-family:var(--display);font-size:20px;color:#fff}
+
+.page{width:210mm;height:296.6mm;margin:14px auto;background:#fff;overflow:hidden;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.3);break-after:page}
+
+/* cartonașe: 4 pe pagină */
+.cards{display:grid;grid-template-columns:96mm 96mm;grid-template-rows:138mm 138mm;justify-content:center;align-content:center}
+.cut{border:.3mm dashed #777;padding:3mm}
+.pcard{height:100%;border-radius:7mm;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5mm;text-align:center;border:3mm solid transparent}
+.pcard.red{background:var(--red)} .pcard.green{background:var(--green)}
+.pcard svg{width:48mm;height:48mm}
+.pcard b{font-family:var(--display);font-size:15mm;line-height:1}
+.pcard span{font-size:6mm;font-weight:800}
+.eco .pcard{background:#fff}
+.eco .pcard.red{border-color:var(--red);color:var(--red)} .eco .pcard.green{border-color:var(--green);color:var(--green)}
+.eco .pcard svg circle{fill:currentColor}
+.eco .pcard svg path{stroke:#fff}
+
+/* etichete: 8 pe pagină */
+.labels{display:grid;grid-template-columns:96mm 96mm;grid-template-rows:repeat(4,69mm);justify-content:center;align-content:center}
+.label{height:100%;border:1mm solid var(--ink);border-radius:5mm;display:grid;grid-template-columns:30mm 1fr;align-items:center;gap:3mm;padding:4mm}
+.label svg{width:30mm;height:30mm}
+.label h3{font-size:7.5mm}
+.label p{font-size:4.6mm;margin-top:2mm}
+.label .team{display:inline-block;font-size:4mm;font-weight:800;background:var(--sun);border-radius:99px;padding:1mm 4mm;margin-bottom:2mm}
+
+/* poza cu 3 animale */
+.photopage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9mm}
+.photopage h2{font-size:9mm}
+.photopage p{font-size:4.6mm;text-align:center;max-width:170mm}
+.grid6{display:grid;grid-template-columns:repeat(3,63.3333mm);grid-template-rows:71.25mm 71.25mm;border:.4mm dashed #000}
+.pz{position:relative;overflow:hidden;border:.3mm dashed #000}
+.pz>svg{position:absolute;width:190mm;height:142.5mm}
+.pz i,.pz u{position:absolute;font-style:normal;text-decoration:none;font-family:var(--display);font-weight:700;color:#fff;background:var(--ink);text-align:center}
+.pz i{width:13mm;height:13mm;border-radius:50%;font-size:7.5mm;line-height:13mm}
+.pz u{border-radius:99px;font-size:3.4mm;padding:.8mm 2.5mm}
+
+/* diplome: 2 pe pagină */
+.dips{display:grid;grid-template-rows:140mm 140mm;justify-content:center;align-content:center;grid-template-columns:196mm}
+.dipcut{border:.3mm dashed #999;padding:4mm}
+.dip{height:100%;border:2.5mm double var(--ink);border-radius:6mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:5mm 7mm}
+.dip h1{font-size:9.5mm}
+.dip .sub{font-size:4.6mm;color:var(--muted);font-weight:800}
+.dip .name{width:130mm;border-bottom:.6mm solid var(--ink);height:12mm}
+.badges{display:flex;gap:4mm}
+.badges figure{margin:0;width:31mm;font-size:3.3mm;line-height:1.2;font-weight:800}
+.badges svg{width:21mm;height:21mm}
+.rulesline{display:flex;align-items:center;gap:4mm}
+.rulesline .rb{width:20mm}
+.rulesline b{font-family:var(--display);font-size:5.4mm;color:#fff;border-radius:99px;padding:1.5mm 5mm}
+.sign{display:flex;justify-content:space-between;width:100%;font-size:4mm;padding:0 6mm}
+
+/* fișa pentru părinți */
+.sheet{padding:11mm 14mm;font-size:3.75mm;line-height:1.38;display:flex;flex-direction:column;gap:3.6mm;font-weight:600}
+.sheet header{display:flex;gap:5mm;align-items:center}
+.sheet header .rb{width:21mm;flex:none}
+.sheet h1{font-size:7.4mm}
+.sheet h2{font-size:4.9mm;border-bottom:.6mm solid var(--sun);padding-bottom:.8mm;margin-bottom:1.6mm}
+.sheet ul{margin:0;padding-left:5mm}
+.sheet li{margin-bottom:.8mm}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm}
+.three div{border:.6mm solid var(--ink);border-radius:3mm;padding:2.4mm 3mm}
+.three b{font-family:var(--display);font-size:5mm;display:block}
+.help{background:#FFF1B8;border-radius:3mm;padding:3mm 4mm}
+.src{font-size:2.9mm;color:var(--muted);margin-top:auto}
+
+@media print{
+  body{background:#fff}
+  .bar,.sectitle{display:none}
+  .page{margin:0;box-shadow:none}
+  #doc>section:last-of-type .page:last-child{break-after:auto}
+  body[data-only] #doc>section{display:none}
+  body[data-only="cartonase"] #doc>#cartonase,body[data-only="etichete"] #doc>#etichete,body[data-only="poza"] #doc>#poza,
+  body[data-only="diplome"] #doc>#diplome,body[data-only="parinti"] #doc>#parinti{display:block}
+  body[data-only] .page:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button type="button" data-print="cartonase">Cartonașe (14 pagini)</button>
+  <button type="button" data-print="etichete">Etichete roluri (4)</button>
+  <button type="button" data-print="poza">Poza cu animale (4)</button>
+  <button type="button" data-print="diplome">Diplome (13)</button>
+  <button type="button" data-print="parinti">Fișa părinți (1)</button>
+  <label><input type="checkbox" id="eco"> Cartonașe cu mai puțină cerneală</label>
+  <p>În fereastra de printare alege: hârtie A4, color, scară 100% (dimensiune reală), margini „Fără” sau „Implicite”, grafică de fundal activată. La fișa pentru părinți pune 25 de copii.</p>
+</div>
+<main id="doc"></main>
+
+<script>
+const svg=(vb,body,cls='')=>`<svg class="${cls}" viewBox="${vb}" aria-hidden="true">${body}</svg>`;
+
+const robot=(mood='')=>svg('0 0 300 360',`
+  <ellipse cx="150" cy="344" rx="80" ry="12" fill="#14213D" opacity=".15"/>
+  <g class="bob">
+    <path d="M150 62V30" stroke="#14213D" stroke-width="8"/>
+    <circle class="lamp" cx="150" cy="26" r="16" fill="#FFC933" stroke="#14213D" stroke-width="6"/>
+    <g class="arm-l"><path d="M70 205q-42 14-38 62" fill="none" stroke="#14213D" stroke-width="22" stroke-linecap="round"/><circle cx="32" cy="272" r="20" fill="#FFC933" stroke="#14213D" stroke-width="6"/></g>
+    <g class="arm-r"><path d="M230 205q42 14 38 62" fill="none" stroke="#14213D" stroke-width="22" stroke-linecap="round"/><circle cx="268" cy="272" r="20" fill="#FFC933" stroke="#14213D" stroke-width="6"/></g>
+    <rect x="105" y="292" width="28" height="42" rx="12" fill="#14213D"/><rect x="167" y="292" width="28" height="42" rx="12" fill="#14213D"/>
+    <rect x="68" y="188" width="164" height="116" rx="44" fill="#4C8DF6" stroke="#14213D" stroke-width="7"/>
+    <circle cx="150" cy="246" r="26" fill="#fff" stroke="#14213D" stroke-width="6"/><path d="M139 246l8 9 15-18" fill="none" stroke="#178A4C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="40" y="62" width="220" height="136" rx="56" fill="#fff" stroke="#14213D" stroke-width="7"/>
+    <rect x="64" y="84" width="172" height="94" rx="36" fill="#14213D"/>
+    <ellipse class="eye" cx="112" cy="122" rx="16" ry="19" fill="#7FF0E0"/><ellipse class="eye" cx="188" cy="122" rx="16" ry="19" fill="#7FF0E0"/>
+    <path d="${mood==='happy'?'M122 148q28 34 56 0z':'M126 152q24 20 48 0'}" fill="${mood==='happy'?'#7FF0E0':'none'}" stroke="#7FF0E0" stroke-width="7" stroke-linecap="round"/>
+  </g>`,'robot '+mood);
+
+const I='stroke="#14213D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+const ICON={
+  phone:svg('0 0 100 100',`<rect x="27" y="6" width="46" height="88" rx="11" fill="#4C8DF6" ${I}/><rect x="34" y="17" width="32" height="58" rx="3" fill="#fff"/><circle cx="50" cy="84" r="4" fill="#fff"/><path d="M40 34h20M40 46h14" ${I}/>`),
+  friend:svg('0 0 100 100',`<rect x="27" y="6" width="46" height="88" rx="11" fill="#2BB673" ${I}/><rect x="34" y="17" width="32" height="58" rx="3" fill="#fff"/><circle cx="50" cy="84" r="4" fill="#fff"/><circle cx="50" cy="46" r="13" fill="#FFC933" ${I}/><path d="M44 49q6 6 12 0" fill="none" ${I}/>`),
+  router:svg('0 0 100 100',`<rect x="10" y="58" width="80" height="28" rx="9" fill="#FFC933" ${I}/><path d="M26 58V34M74 58V34" ${I}/><circle cx="28" cy="72" r="4" fill="#178A4C"/><circle cx="43" cy="72" r="4" fill="#178A4C"/><path d="M36 36q14-14 28 0M27 24q23-24 46 0" fill="none" ${I}/>`),
+  cable:svg('0 0 100 100',`<path d="M12 22C80 10 90 48 50 52S14 92 88 80" fill="none" stroke="#14213D" stroke-width="17" stroke-linecap="round"/><path d="M12 22C80 10 90 48 50 52S14 92 88 80" fill="none" stroke="#FF8A3D" stroke-width="9" stroke-linecap="round"/><circle cx="12" cy="22" r="9" fill="#fff" ${I}/><circle cx="88" cy="80" r="9" fill="#fff" ${I}/>`),
+  server:svg('0 0 100 100',`<g fill="#9AA9C7" ${I}><rect x="20" y="8" width="60" height="26" rx="6"/><rect x="20" y="37" width="60" height="26" rx="6"/><rect x="20" y="66" width="60" height="26" rx="6"/></g><g fill="#2BE38B"><circle cx="33" cy="21" r="5"/><circle cx="33" cy="50" r="5"/><circle cx="33" cy="79" r="5"/></g><path d="M50 21h18M50 50h18M50 79h18" ${I}/>`),
+  antenna:svg('0 0 100 100',`<path d="M32 94L50 34l18 60M39 72h22M36 83l24-24M64 83L40 59" fill="none" ${I}/><circle cx="50" cy="28" r="7" fill="#D62828" ${I}/><path d="M33 14q-12 14 0 28M67 14q12 14 0 28M21 5q-22 23 0 46M79 5q22 23 0 46" fill="none" ${I}/>`),
+  city:svg('0 0 100 100',`<g ${I}><rect x="10" y="40" width="26" height="52" fill="#FF8A3D"/><rect x="36" y="14" width="30" height="78" fill="#4C8DF6"/><rect x="66" y="50" width="24" height="42" fill="#2BB673"/></g><path d="M45 30h12M45 48h12M45 66h12M18 56h10M18 72h10M73 66h10" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`),
+  chest:svg('0 0 100 100',`<path d="M14 48V36q0-20 36-20t36 20v12z" fill="#E0902F" ${I}/><rect x="14" y="48" width="72" height="38" rx="5" fill="#C9761C" ${I}/><rect x="40" y="40" width="20" height="24" rx="5" fill="#FFC933" ${I}/><circle cx="50" cy="52" r="4" fill="#14213D"/>`),
+  chat:svg('0 0 100 100',`<path d="M12 22q0-10 10-10h56q10 0 10 10v34q0 10-10 10H46L24 86V66h-2q-10 0-10-10z" fill="#CDF3DB" ${I}/><g fill="#14213D"><circle cx="32" cy="39" r="6"/><circle cx="50" cy="39" r="6"/><circle cx="68" cy="39" r="6"/></g>`),
+  blocks:svg('0 0 100 100',`<g ${I}><rect x="12" y="52" width="38" height="38" fill="#8B5A2B"/><rect x="50" y="52" width="38" height="38" fill="#9AA9C7"/><rect x="31" y="14" width="38" height="38" fill="#8B5A2B"/><path d="M31 14h38v13H31zM12 52h38v13H12z" fill="#2BB673"/></g>`),
+  trophy:svg('0 0 100 100',`<path d="M30 12h40v26q0 24-20 24T30 38z" fill="#FFC933" ${I}/><path d="M30 20H14q0 24 20 24M70 20h16q0 24-20 24" fill="none" ${I}/><path d="M50 62v18M32 90h36l-5-10H37z" fill="#FFC933" ${I}/>`)
+};
+
+/* Poza care călătorește: 3 animale, tăiată în 6 bucăți (3 pe lățime, 2 pe înălțime). Aceeași imagine se tipărește pentru joc. */
+const PICTURE=svg('0 0 400 300',`<rect width="400" height="300" fill="#8FD3FF"/><rect y="236" width="400" height="64" fill="#7BC47F"/>
+  <circle cx="40" cy="40" r="24" fill="#FFC933"/>
+  <g stroke="#14213D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="80" cy="246" rx="50" ry="40" fill="#C98F4F"/>
+    <ellipse cx="36" cy="138" rx="15" ry="34" fill="#8B5A2B" transform="rotate(14 36 138)"/><ellipse cx="124" cy="138" rx="15" ry="34" fill="#8B5A2B" transform="rotate(-14 124 138)"/>
+    <circle cx="80" cy="150" r="52" fill="#D9A066"/>
+    <ellipse cx="80" cy="172" rx="25" ry="19" fill="#F3D9B1"/>
+    <ellipse cx="80" cy="162" rx="9" ry="6" fill="#14213D"/>
+    <path d="M80 168v8M80 176q-9 8-17 0M80 176q9 8 17 0" fill="none"/>
+    <ellipse cx="80" cy="187" rx="7" ry="9" fill="#FF8FA3"/>
+    <ellipse cx="200" cy="250" rx="50" ry="40" fill="#F4A261"/>
+    <path d="M150 122L146 60l46 32zM250 122l4-62-46 32z" fill="#F4A261"/>
+    <circle cx="200" cy="152" r="58" fill="#F4A261"/>
+    <path d="M192 162h16l-8 10z" fill="#D62828" stroke-width="3"/>
+    <path d="M200 172q-10 14-22 4M200 172q10 14 22 4" fill="none"/>
+    <path d="M152 168l-24-4M154 180l-24 8M248 168l24-4M246 180l24 8" fill="none" stroke-width="4"/>
+    <ellipse cx="325" cy="250" rx="46" ry="38" fill="#ECEFF7"/>
+    <ellipse cx="308" cy="78" rx="13" ry="44" fill="#ECEFF7"/><ellipse cx="342" cy="82" rx="13" ry="44" fill="#ECEFF7"/>
+    <ellipse cx="308" cy="82" rx="5" ry="30" fill="#FFB3C6" stroke="none"/><ellipse cx="342" cy="86" rx="5" ry="30" fill="#FFB3C6" stroke="none"/>
+    <ellipse cx="325" cy="152" rx="42" ry="46" fill="#ECEFF7"/>
+    <ellipse cx="325" cy="163" rx="6" ry="4" fill="#FF8FA3" stroke-width="3"/>
+    <path d="M325 167v6M325 173q-8 7-14 1M325 173q8 7 14 1" fill="none" stroke-width="4"/>
+  </g>
+  <g fill="#14213D"><circle cx="64" cy="132" r="7"/><circle cx="96" cy="132" r="7"/><circle cx="180" cy="134" r="8"/><circle cx="220" cy="134" r="8"/><circle cx="311" cy="136" r="6.500"/><circle cx="339" cy="136" r="6.500"/></g>
+  <g fill="#fff"><circle cx="66" cy="129" r="2.500"/><circle cx="98" cy="129" r="2.500"/><circle cx="183" cy="131" r="3"/><circle cx="223" cy="131" r="3"/><circle cx="313" cy="133" r="2.500"/><circle cx="341" cy="133" r="2.500"/></g>
+  <g fill="#FFC933" stroke="#14213D" stroke-width="2"><circle cx="16" cy="272" r="6"/><circle cx="150" cy="276" r="6"/><circle cx="262" cy="280" r="6"/><circle cx="384" cy="270" r="6"/></g>`);
+
+const ENVELOPE=svg('0 0 110 78',`<rect x="4" y="4" width="102" height="70" rx="10" fill="#FFC933" stroke="#14213D" stroke-width="6"/><path d="M8 10l47 36 47-36" fill="none" stroke="#14213D" stroke-width="6" stroke-linejoin="round"/>`);
+const packetPiece=n=>`<svg viewBox="0 0 110 90" aria-hidden="true"><rect x="5" y="5" width="100" height="80" rx="10" fill="#fff" stroke="#14213D" stroke-width="6"/><text x="55" y="64" text-anchor="middle" font-size="52" font-weight="700" fill="#14213D" font-family="Segoe UI">${n}</text></svg>`;
+
+const LEVELS=[
+ {id:1,title:'Călătoria mesajului',badge:'Mesager',icon:'phone',color:'#4C8DF6',end:12,x:210,y:650},
+ {id:2,title:'Orașul Internet',badge:'Ghid al orașului',icon:'city',color:'#2BB673',end:16,x:450,y:420},
+ {id:3,title:'Comoara mea',badge:'Paznicul comorii',icon:'chest',color:'#E0902F',end:23,x:700,y:640},
+ {id:4,title:'Mesaje pe internet',badge:'Arbitrul mesajelor',icon:'chat',color:'#7B52D6',end:32,x:930,y:390},
+ {id:5,title:'Aventura din joc',badge:'Eroul din joc',icon:'blocks',color:'#D6577A',end:42,x:1170,y:610},
+ {id:6,title:'Marea finală',badge:null,icon:'trophy',color:'#FFC933',end:47,x:1420,y:380}
+];
+
+const badgeSVG=l=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3l12 9 15-1 5 14 13 8-4 15 4 15-13 8-5 14-15-1-12 9-12-9-15 1-5-14-13-8 4-15-4-15 13-8 5-14 15 1z" fill="${l.color}" stroke="#14213D" stroke-width="3"/><circle cx="50" cy="48" r="31" fill="#fff"/><g transform="translate(26 24) scale(.48)">${ICON[l.icon].replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></svg>`;
+
+
+
+const X_ICON=svg('0 0 48 48','<circle cx="24" cy="24" r="22" fill="#fff"/><path d="M16 16l16 16M32 16L16 32" fill="none" stroke="#D62828" stroke-width="6" stroke-linecap="round"/>');
+const OK_ICON=svg('0 0 48 48','<circle cx="24" cy="24" r="22" fill="#fff"/><path d="M14 25l7 7 14-15" fill="none" stroke="#178A4C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>');
+const page=(cls,body)=>`<div class="page ${cls}">${body}</div>`;
+const section=(id,title,pages)=>`<section id="${id}"><div class="sectitle">${title}</div>${pages.join('')}</section>`;
+const chunk=(a,n)=>Array.from({length:Math.ceil(a.length/n)},(_,i)=>a.slice(i*n,i*n+n));
+
+/* 1. Cartonașe: 7 pagini roșii + 7 verzi = 28 din fiecare (25 + 3 de rezervă) */
+const cardPage=(c,icon,word,sub)=>page('cards',Array(4).fill(`<div class="cut"><div class="pcard ${c}">${icon}<b>${word}</b><span>${sub}</span></div></div>`).join(''));
+const cardPages=[...Array(7).fill(cardPage('red',X_ICON,'ROȘU','Stop!')),...Array(7).fill(cardPage('green',OK_ICON,'VERDE','E în regulă'))];
+
+/* 2. Etichete: pentru fiecare echipă 8 etichete = cele 6 roluri + încă 2 Cabluri (echipele au 6-8 copii) */
+const ROLE={Telefon:['phone','Eu sunt Telefonul! Trimit poza.'],Router:['router','Eu sunt Routerul!'],Cablu:['cable','Eu sunt Cablul!'],
+  Server:['server','Eu sunt Serverul!'],'Antenă':['antenna','Eu sunt Antena!'],'Telefonul prietenului':['friend','Primesc și refac poza.']};
+const ORDER=['Telefon','Router','Cablu','Cablu','Server','Cablu','Antenă','Telefonul prietenului'];
+const labels=[];
+for(let t=1;t<=4;t++)ORDER.forEach(r=>labels.push([t,r]));
+const labelPages=chunk(labels,8).map(g=>page('labels',g.map(([t,r])=>`<div class="cut"><div class="label">${ICON[ROLE[r][0]]}<div><span class="team">Echipa ${t}</span><h3>${r}</h3><p>${ROLE[r][1]}</p></div></div></div>`).join('')));
+
+/* 3. Poza: câte o foaie pentru fiecare echipă, de tăiat în 6 */
+const photoPages=[1,2,3,4].map(t=>page('photopage',`<h2>Poza care călătorește · Echipa ${t}</h2>
+  <div class="grid6">${[0,1,2,3,4,5].map(i=>{const c=i%3,r=(i/3)|0,side=c===2?'right':'left';return `<div class="pz"><div style="position:absolute;left:${(-c*63.3333).toFixed(3)}mm;top:${-r*71.25}mm;width:190mm;height:142.5mm">${PICTURE.replace('<svg ','<svg style="width:190mm;height:142.5mm;display:block" ')}</div><i style="${side}:3mm;${r?'bottom':'top'}:3mm">${i+1}</i><u style="${side}:19mm;${r?'bottom':'top'}:6.5mm">Echipa ${t}</u></div>`}).join('')}</div>
+  <p>Taie pe liniile punctate. Pune cele 6 bucăți într-un plic pe care scrii „Echipa ${t}”. Plicul merge la copilul care este Telefonul.</p>`));
+
+/* 4. Diplome: 26 (25 + 1 de rezervă), câte 2 pe pagină */
+const POW=[['STOP','#D62828'],['BLOCHEAZĂ','#14213D'],['SPUNE','#178A4C']];
+const diploma=`<div class="dipcut"><div class="dip">
+  <div><h1>Diplomă de Explorator Digital</h1><p class="sub">Se acordă pentru curaj, atenție și alegeri istețe pe internet:</p></div>
+  <div class="name"></div>
+  <div class="badges">${LEVELS.slice(0,5).map(l=>`<figure>${badgeSVG(l)}<figcaption>${l.badge}</figcaption></figure>`).join('')}</div>
+  <div class="rulesline"><div class="rb">${robot('happy')}</div>${POW.map(([w,c])=>`<b style="background:${c}">${w}</b>`).join('')}<div class="rb" style="visibility:hidden"></div></div>
+  <div class="sign"><span>Data: ______________</span><span>Semnătura: ______________</span></div>
+</div></div>`;
+const diplomaPages=Array(13).fill(page('dips',diploma+diploma));
+
+/* 5. Fișa pentru părinți (o pagină) */
+const parentPage=page('sheet',`
+  <header><div class="rb">${robot()}</div><div><h1>Copilul dumneavoastră este Explorator Digital</h1>
+    <p>Fișă pentru părinți · atelier de Educație Digitală, clasa a III-a</p></div></header>
+  <section><h2>Ce am învățat</h2>
+    <p>Cum călătorește un mesaj, ce informații nu spunem necunoscuților, cum arată o parolă bună și cum recunoaștem o situație nesigură pe WhatsApp și în jocuri precum Roblox sau Minecraft.</p></section>
+  <div class="three">
+    <div><b style="color:#D62828">STOP</b>Nu răspund, nu apăs, nu trimit.</div>
+    <div><b>BLOCHEAZĂ</b>Blochez persoana sau închid.</div>
+    <div><b style="color:#178A4C">SPUNE</b>Arăt unui adult de încredere.</div>
+  </div>
+  <section><h2>Vorbiți acasă, fără să speriați</h2><ul>
+    <li>Întrebați: „Ce jocuri îți plac? Cu cine te joci? Îmi arăți?” Jucați-vă împreună câteva minute.</li>
+    <li>Întrebați: „Ce faci dacă un necunoscut îți cere parola sau o poză?” Ascultați răspunsul până la capăt.</li>
+    <li>Promiteți-i că nu îl certați dacă vă spune ce s-a întâmplat, chiar dacă a greșit. Dacă se teme că rămâne fără telefon, poate alege să tacă.</li>
+    <li>Stabiliți împreună reguli pentru timpul la ecran: pauze, fără ecran la masă și înainte de somn.</li></ul></section>
+  <section><h2>WhatsApp</h2><ul>
+    <li>Vârsta minimă este de 13 ani (în UE a fost coborâtă de la 16 în 2024). Dacă copilul mai mic folosește totuși aplicația, are nevoie de supraveghere atentă.</li>
+    <li>În martie 2026, WhatsApp a anunțat conturi administrate de părinți pentru copiii sub 13 ani, introduse treptat. Verificați dacă sunt disponibile la dumneavoastră.</li>
+    <li><b>Grupuri:</b> Setări › Confidențialitate › Grupuri › „Contactele mele”. Astfel, doar cei din agendă îl pot adăuga direct în grupuri. Traseul poate diferi între versiuni.</li></ul></section>
+  <section><h2>Jocuri online (Roblox, Minecraft și altele)</h2><ul>
+    <li>Căutați în joc și pe telefon opțiunile de control parental. Limitați chatul și mesajele de la necunoscuți.</li>
+    <li>Protejați cumpărăturile cu parolă și nu lăsați cardul disponibil fără aprobarea dumneavoastră.</li>
+    <li>Instalați jocuri, moduri și aplicații doar împreună și numai din surse sigure.</li>
+    <li>Arătați-i cum se blochează și cum se raportează un jucător.</li></ul></section>
+  <section><h2>Dacă se întâmplă ceva</h2><ul>
+    <li>Rămâneți calm și lăudați-l că v-a spus. Nu dați vina pe copil.</li>
+    <li>Păstrați dovezile (capturi de ecran) înainte să blocați persoana, apoi raportați-o în aplicație.</li>
+    <li>Dacă un adult necunoscut insistă, cere poze, întâlniri sau secrete, ori amenință, anunțați Poliția. În caz de urgență sunați la <b>112</b>.</li></ul></section>
+  <div class="help"><b>Telefonul Copilului: 116 111</b>, apel gratuit, pentru copii care au nevoie să vorbească cu cineva. Program și detalii: telefonulcopilului.ro</div>
+  <p class="src">Surse consultate în decembrie 2026: telefonulcopilului.ro; better-internet-for-kids.europa.eu (ghidul WhatsApp); blog.whatsapp.com (setările pentru grupuri); techcrunch.com, 11 martie 2026 (conturile administrate de părinți).</p>`);
+
+document.getElementById('doc').innerHTML=
+  section('cartonase','Cartonașe: 28 roșii și 28 verzi. Ideal pe hârtie groasă.',cardPages)+
+  section('etichete','Etichete cu rolurile: 8 pe echipă (6 roluri + 2 cabluri în plus)',labelPages)+
+  section('poza','Poza cu 3 animale: o foaie pentru fiecare echipă',photoPages)+
+  section('diplome','Diplome: 26',diplomaPages)+
+  section('parinti','Fișa pentru părinți: printează 25 de copii',[parentPage]);
+
+document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{document.body.dataset.only=b.dataset.print;window.print()});
+addEventListener('afterprint',()=>delete document.body.dataset.only);
+document.getElementById('eco').onchange=e=>document.body.classList.toggle('eco',e.target.checked);
+/* pentru verificare: materiale.html#parinti arată la printare doar secțiunea aleasă */
+if(location.hash)document.body.dataset.only=location.hash.slice(1);
+</script>
+</body>
+</html>

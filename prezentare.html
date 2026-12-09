@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misiunea Explorator Digital</title>
+<style>
+:root{
+  --sky:#D9EEFF; --ink:#14213D; --muted:#42547A; --red:#D62828; --green:#178A4C;
+  --sun:#FFC933; --paper:#FFFFFF; --blue:#2F6FE4; --violet:#7B52D6;
+  --display:"Fredoka","Segoe UI Rounded","Arial Rounded MT Bold","Segoe UI",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink)}
+body{font-family:var(--body);color:var(--ink);font-weight:600}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.1;text-wrap:balance}
+
+/* ---------- Scena fixă 1600x900, scalată pe orice ecran ---------- */
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;overflow:hidden;
+  background:linear-gradient(#BFE3FF,#E8F6FF 70%);transform-origin:center}
+.cloud{position:absolute;width:220px;height:64px;border-radius:99px;background:#fff;opacity:.75;animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;border-radius:50%;background:#fff}
+.cloud::before{width:96px;height:96px;left:34px;top:-44px}
+.cloud::after{width:70px;height:70px;left:112px;top:-26px}
+@keyframes drift{from{translate:-320px 0}to{translate:1900px 0}}
+.hill{position:absolute;left:-100px;right:-100px;bottom:-250px;height:360px;border-radius:50%;background:#9BD99A}
+
+#screen{position:absolute;inset:0 0 70px 0}
+.slide{position:absolute;inset:0;padding:40px 70px;animation:slidein .45s ease both}
+@keyframes slidein{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:none}}
+
+/* apariție pas cu pas */
+[data-s]{opacity:0;visibility:hidden;transform:translateY(26px) scale(.9);
+  transition:opacity .35s,transform .5s cubic-bezier(.2,1.6,.4,1),visibility .35s}
+[data-s].on{opacity:1;visibility:visible;transform:none}
+
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:34px}
+.title{font-size:104px}
+.h{font-size:66px;text-align:center}
+.school{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:var(--display);font-size:26px;font-weight:700;color:var(--ink);line-height:1.2}
+.school small{font-size:24px;font-weight:600}
+.tag{font-family:var(--display);font-size:30px;font-weight:700;background:var(--ink);color:#fff;border-radius:99px;padding:10px 30px;display:inline-block}
+.big{font-size:44px;font-weight:800;line-height:1.3;max-width:1150px}
+.card{background:var(--paper);border:5px solid var(--ink);border-radius:30px;box-shadow:0 12px 0 rgba(20,33,61,.2);padding:28px 40px}
+.sun{background:var(--sun)}
+
+/* ---------- Roboțel ---------- */
+.robot{width:100%;height:auto;overflow:visible;display:block}
+.robot .bob{animation:float 3s ease-in-out infinite}
+.robot .eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.robot .lamp{animation:glow 1.4s ease-in-out infinite}
+.robot .arm-r{transform-origin:236px 205px;animation:wave 2.4s ease-in-out infinite}
+.robot.happy .bob{animation:jump .8s cubic-bezier(.3,.7,.4,1) infinite}
+.robot.happy .arm-l{transform-origin:64px 205px;animation:cheer-l .8s ease-in-out infinite}
+.robot.happy .arm-r{animation:cheer-r .8s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes jump{0%,100%{transform:translateY(0)}45%{transform:translateY(-34px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes glow{50%{fill:#FF7A59}}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-32deg)}80%{transform:rotate(4deg)}90%{transform:rotate(-26deg)}}
+@keyframes cheer-l{0%,100%{transform:rotate(100deg)}50%{transform:rotate(130deg)}}
+@keyframes cheer-r{0%,100%{transform:rotate(-100deg)}50%{transform:rotate(-130deg)}}
+
+.talk{display:grid;grid-template-columns:380px 1fr;align-items:center;gap:60px;height:100%}
+.bubble{position:relative;background:#fff;border:5px solid var(--ink);border-radius:40px;padding:44px 52px;
+  font-size:50px;font-weight:800;line-height:1.28;box-shadow:0 12px 0 rgba(20,33,61,.18);animation:pop .6s .25s cubic-bezier(.2,1.6,.4,1) both}
+.bubble::before{content:"";position:absolute;left:-26px;top:50%;width:42px;height:42px;background:#fff;
+  border-left:5px solid var(--ink);border-bottom:5px solid var(--ink);transform:translateY(-50%) rotate(45deg)}
+.bubble .mission{display:block;font-family:var(--display);font-size:64px;line-height:1.1;color:var(--blue);margin-bottom:14px}
+.bubble .mtext{display:block;font-size:42px}
+.bubble .rn{display:block;font-family:var(--display);font-size:28px;color:var(--blue);margin-bottom:8px}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:6px solid var(--violet);outline-offset:4px}
+.names{display:flex;gap:30px;margin-top:40px;flex-wrap:wrap}
+.name{font-family:var(--display);font-size:48px;font-weight:700;padding:20px 50px;border-radius:99px;background:#fff;border:5px solid var(--ink);box-shadow:0 9px 0 rgba(20,33,61,.25)}
+.name.sel{background:var(--sun);transform:scale(1.08) rotate(-2deg)}
+
+.rows{display:grid;gap:26px;width:1100px}
+.row{display:flex;align-items:center;gap:30px;font-size:42px;font-weight:800;text-align:left}
+.num{flex:none;width:76px;height:76px;border-radius:50%;background:var(--sun);border:5px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-size:40px}
+
+/* ---------- Hartă ---------- */
+.map{padding:0}
+.map h2{position:absolute;top:34px;left:0;right:0;text-align:center;font-size:60px}
+.map>svg{position:absolute;inset:0}
+.road{fill:none;stroke:#E9CC8F;stroke-width:44;stroke-linecap:round}
+.dash{fill:none;stroke:#fff;stroke-width:7;stroke-dasharray:6 24;stroke-linecap:round;animation:march 1.2s linear infinite}
+@keyframes march{to{stroke-dashoffset:-30}}
+.node{position:absolute;width:230px;margin:-65px 0 0 -115px;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.disc{width:130px;height:130px;border-radius:50%;border:7px solid var(--ink);background:#fff;display:grid;place-items:center;box-shadow:0 10px 0 rgba(20,33,61,.25);transition:scale .2s}
+.disc svg{width:78px;height:78px}
+.node:hover .disc{scale:1.08}
+.node .lbl{font-family:var(--display);font-size:27px;line-height:1.1;background:#fff;border-radius:18px;padding:6px 16px;border:3px solid var(--ink)}
+.node.done .disc{background:var(--sun)}
+.node.done .disc::after{content:"✓";position:absolute;top:-8px;right:40px;width:48px;height:48px;border-radius:50%;background:var(--green);color:#fff;font-size:30px;display:grid;place-items:center;border:4px solid #fff}
+.node.next .disc{animation:ping 1.3s ease-in-out infinite}
+@keyframes ping{0%,100%{box-shadow:0 0 0 0 rgba(255,201,51,.95)}50%{box-shadow:0 0 0 24px rgba(255,201,51,0)}}
+.walker{position:absolute;width:150px;margin:-250px 0 0 -75px;transition:left 1.4s ease-in-out,top 1.4s ease-in-out;pointer-events:none;z-index:3}
+.reset{position:absolute;right:30px;top:30px;font-size:22px;font-weight:800;background:#fff;border:3px solid var(--ink);border-radius:99px;padding:8px 20px}
+
+/* ---------- Nivelul 1 ---------- */
+.net{width:760px;height:430px}
+.net line{stroke:var(--blue);stroke-width:5;stroke-dasharray:12 12;animation:march 1s linear infinite}
+
+.chain{position:relative;display:flex;justify-content:space-between;align-items:flex-start;width:100%}
+.chain::before{content:"";position:absolute;left:100px;right:100px;top:90px;height:12px;border-radius:9px;
+  background:repeating-linear-gradient(90deg,var(--ink) 0 22px,transparent 22px 38px);opacity:.35}
+.stop{position:relative;width:220px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.stop .ico{width:190px;height:190px;border-radius:44px;background:#fff;border:6px solid var(--ink);display:grid;place-items:center;box-shadow:0 10px 0 rgba(20,33,61,.22)}
+.stop .ico svg{width:128px;height:128px}
+.stop b{font-family:var(--display);font-size:34px;line-height:1.1}
+.stop small{font-size:25px;font-weight:700;color:var(--muted);line-height:1.2}
+.stop.hit .ico{animation:hit .6s ease}
+@keyframes hit{40%{transform:scale(1.18) rotate(-5deg);background:var(--sun)}}
+.packet{position:absolute;top:55px;left:0;width:110px;z-index:4;opacity:0;pointer-events:none;filter:drop-shadow(0 8px 4px rgba(20,33,61,.35))}
+
+.opts{display:flex;gap:70px}
+.opt{width:470px;display:flex;flex-direction:column;align-items:center;gap:12px;font-family:var(--display);font-size:42px;transition:opacity .4s,scale .4s}
+.opt svg{width:300px;height:210px}
+.answered .opt.bad{opacity:.35;scale:.9}
+.answered .opt.good{background:var(--sun);scale:1.07}
+
+.long .stop{width:196px}
+.long .stop .ico{width:162px;height:162px;border-radius:38px}
+.long .stop .ico svg{width:112px;height:112px}
+.long .stop b{font-size:30px}
+.long.chain::before{top:76px}
+.long .packet{top:41px}
+.roles .stop{width:230px}
+.roles .stop .ico{width:150px;height:150px;border-radius:36px}
+.roles .stop .ico svg{width:100px;height:100px}
+.roles .stop b{font-size:28px}
+.roles.chain::before{top:70px}
+.roles .packet{top:35px}
+
+.photo{position:relative;width:400px;height:300px}
+.piece{position:absolute;width:133.34px;height:150px;overflow:hidden;border:4px solid #fff;box-shadow:0 6px 14px rgba(20,33,61,.3);
+  transition:transform 1s cubic-bezier(.3,1.3,.5,1)}
+.piece svg{position:absolute;width:400px;height:300px}
+.piece i{position:absolute;left:10px;top:10px;width:48px;height:48px;border-radius:50%;background:var(--ink);color:#fff;font:700 28px/48px var(--display);text-align:center}
+.photo.joined .piece{transform:none!important}
+.photo.joined .piece i{opacity:0}
+
+.copies{position:relative;width:1300px;height:400px}
+.copy{position:absolute;width:150px;height:190px;border:8px solid var(--ink);border-radius:26px;background:#fff;display:grid;place-items:center;padding:6px;transition:opacity .5s,translate .8s cubic-bezier(.2,1.4,.4,1),scale .6s}
+.copy svg{width:100%;height:auto;border-radius:6px}
+.copy.hide{opacity:0;scale:.2;translate:var(--dx) var(--dy)}
+
+.badge{width:330px;height:330px;animation:badge 1.1s .2s cubic-bezier(.2,1.4,.35,1) both}
+@keyframes badge{from{opacity:0;transform:scale(.1) rotate(-300deg)}to{opacity:1;transform:none}}
+.confetti{position:absolute;top:-30px;width:16px;height:26px;border-radius:4px;animation:fall linear forwards;z-index:20;pointer-events:none}
+@keyframes fall{to{translate:var(--dx) 960px;rotate:900deg}}
+
+/* ---------- Bara de jos ---------- */
+#hud{position:absolute;left:0;right:0;bottom:0;height:70px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;padding:0 22px;z-index:10}
+.hbtn{background:rgba(255,255,255,.14);border:0;border-radius:99px;color:#fff;font-weight:800;font-size:22px;padding:8px 22px;min-width:64px}
+.hbtn.main{background:var(--sun);color:var(--ink)}
+.hbtn:disabled{opacity:.3;cursor:default}
+#shelf{display:flex;gap:10px;margin:0 auto}
+#shelf span{width:50px;height:50px;border-radius:50%;border:3px dashed rgba(255,255,255,.35);display:grid;place-items:center}
+#shelf span.got{border:0;animation:pop .6s both}
+#shelf svg{width:50px;height:50px}
+#timer{font-variant-numeric:tabular-nums;font-size:21px;font-weight:800;min-width:230px;text-align:center;background:rgba(255,255,255,.1);border:0;color:#fff;border-radius:99px;padding:9px 16px}
+#timer.late{background:#B4531A}
+#black{position:fixed;inset:0;background:#000;display:none;z-index:99}
+#black.on{display:block}
+
+/* ---------- Vot cu cartonașe ---------- */
+.vq{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center}
+.vq .q{font-size:62px;max-width:1350px}
+.votes{display:flex;gap:70px;justify-content:center}
+.vote{width:290px;height:290px;border-radius:34px;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 12px 0 rgba(20,33,61,.28);transform:rotate(var(--tilt));transition:transform .3s,opacity .3s,width .35s,height .35s}
+.vote.red{background:var(--red);--tilt:-4deg}
+.vote.green{background:var(--green);--tilt:4deg}
+.vote svg{width:96px;height:96px;transition:width .35s,height .35s}
+.vote strong{font-family:var(--display);font-size:50px;line-height:1}
+.vote span{font-size:28px;font-weight:800;line-height:1.15}
+.vote:hover{transform:rotate(0) translateY(-8px)}
+.revealed .vote{width:230px;height:210px}
+.revealed .vote svg{width:60px;height:60px}
+.revealed .vote:not(.right){opacity:.3;transform:scale(.86) rotate(var(--tilt))}
+.revealed .vote.right{outline:10px solid var(--sun);outline-offset:6px;transform:scale(1.04)}
+.revealed .vote.picked:not(.right){opacity:.65;outline:6px dashed var(--ink);outline-offset:6px}
+.answer{max-width:1300px;display:flex;flex-direction:column;gap:10px;padding:22px 44px}
+.answer h3{font-size:46px}
+.answer h3.red{color:#A31515}.answer h3.green{color:#0B6B3A}
+.answer p{font-size:34px;line-height:1.3;font-weight:700}
+.fb{font-family:var(--display);font-size:30px;font-weight:700;background:#FFF1B8;border-radius:99px;padding:4px 26px;align-self:center}
+.fb:empty{display:none}
+.count{font-family:var(--display);font-weight:700;font-size:26px;background:#fff;border:4px solid var(--ink);border-radius:99px;padding:8px 26px}
+.countdown{position:absolute;inset:0 0 70px 0;z-index:30;display:grid;place-items:center;background:rgba(20,33,61,.72);pointer-events:none}
+.countdown b{font-family:var(--display);font-size:340px;color:var(--sun);animation:pop .4s cubic-bezier(.2,1.6,.4,1) both}
+
+/* ---------- Nivelul 2: orașul ---------- */
+.city{display:flex;gap:30px;align-items:flex-end;justify-content:center;border-bottom:16px solid var(--ink);padding:0 20px;width:1450px}
+.house{width:250px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.house svg{width:250px;height:330px;filter:grayscale(1) opacity(.4);transition:filter .5s,transform .5s cubic-bezier(.2,1.8,.4,1);transform-origin:bottom}
+.house.lit svg{filter:none}
+.house.now svg{transform:scale(1.12)}
+.houses-lbl{display:flex;gap:30px;justify-content:center;width:1450px;min-height:178px}
+.houses-lbl span{display:block;margin-top:8px;font-size:25px;font-weight:800;color:#1B4FB8;line-height:1.2}
+.houses-lbl div{width:250px;font-size:28px;line-height:1.2;opacity:0;transition:opacity .4s}
+.houses-lbl div.lit{opacity:1}
+.houses-lbl b{display:block;font-family:var(--display);font-size:34px}
+
+/* ---------- Nivelul 3 ---------- */
+.dest{display:flex;align-items:center;gap:20px;font-family:var(--display);font-size:38px;font-weight:700}
+.dest svg{width:90px;height:90px}
+.sort{display:grid;grid-template-columns:1fr 1fr;gap:50px;width:1350px}
+.sort .card{display:flex;flex-direction:column;align-items:center;gap:12px}
+.sort svg{width:130px;height:130px}
+.sort h3{font-size:46px}
+.sort li{font-size:34px;line-height:1.5}
+.sort ul{margin:0;padding:0;list-style:none;text-align:center}
+.passes{display:flex;gap:60px}
+.pass{width:600px;display:flex;flex-direction:column;align-items:center;gap:20px;font-family:Consolas,monospace;font-size:48px;font-weight:700;padding:44px 20px;transition:opacity .4s,scale .4s}
+.pass small{font-family:var(--body);font-size:32px;min-height:44px}
+.answered .pass.bad{opacity:.5;scale:.92}
+.answered .pass.good{background:var(--sun);scale:1.06}
+.powers{display:flex;gap:44px;justify-content:center}
+.power{width:430px;min-height:500px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;padding:30px 24px}
+.power svg{width:170px;height:170px}
+.power h3{font-size:60px}
+.power p{font-size:31px;line-height:1.25}
+.power em{font-style:normal;font-size:28px;font-weight:800;background:#FFF1B8;border-radius:18px;padding:8px 18px;margin-top:auto}
+
+/* ---------- Nivelul 4: telefon ---------- */
+.wa{display:grid;grid-template-columns:470px 1fr;gap:50px;height:100%;align-items:center}
+.wa .vq{gap:22px}
+.wa .vq .q{font-size:50px}
+.wa .answer{padding:18px 30px}
+.wa .answer h3{font-size:40px}
+.wa .answer p{font-size:30px}
+.mobile{height:750px;background:#fff;border:10px solid var(--ink);border-radius:46px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 16px 0 -4px rgba(20,33,61,.2)}
+.mtop{display:flex;align-items:center;gap:16px;background:var(--ink);color:#fff;padding:18px 20px}
+.ava{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:32px;font-weight:700}
+.mtop b{display:block;font-size:28px;line-height:1.15}
+.mtop small{font-size:21px;opacity:.85}
+.mchat{flex:1;background:#ECE8FF;padding:22px 16px;display:flex;flex-direction:column;gap:14px}
+.msg{align-self:flex-start;max-width:92%;background:#fff;border-radius:24px 24px 24px 6px;padding:14px 20px;font-size:29px;line-height:1.3;font-weight:700;box-shadow:0 2px 0 rgba(20,33,61,.15);animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}
+.msg.me{align-self:flex-end;background:#CDF3DB;border-radius:24px 24px 6px 24px}
+.msg svg{display:block;width:100%;border-radius:12px;margin-bottom:8px}
+.msg .link{display:block;color:#1B4FB8;text-decoration:underline;overflow-wrap:anywhere;font-size:26px}
+.msys{align-self:center;text-align:center;font-size:22px;font-weight:800;line-height:1.3;background:rgba(20,33,61,.1);border-radius:20px;padding:8px 18px;animation:pop .5s both}
+
+/* ---------- Nivelul 5: lumea din blocuri ---------- */
+.hearts{position:absolute;right:40px;top:26px;display:flex;gap:10px;z-index:3}
+.hearts svg{width:72px;height:66px}
+.hearts svg.lost{animation:lose .9s ease}
+@keyframes lose{30%{transform:scale(1.6) rotate(-15deg)}60%{transform:scale(.8) rotate(12deg)}}
+.pix{width:210px;height:190px;flex:none}
+.world{display:flex;align-items:center;justify-content:center;gap:40px}
+.says{background:#fff;border:6px solid var(--ink);border-radius:0;box-shadow:10px 10px 0 rgba(20,33,61,.25);padding:20px 34px;font-size:40px;font-weight:800;line-height:1.3;max-width:900px}
+.hearts~.vq{gap:16px}
+.hearts~.vq .q{font-size:52px}
+.hearts~.vq .pix{width:170px;height:154px}
+.hearts~.vq .says{font-size:34px;padding:14px 28px}
+.hearts~.vq .vote{width:250px;height:230px}
+.hearts~.vq.revealed .vote{width:220px;height:158px;gap:2px}
+.hearts~.vq.revealed .vote svg{width:46px;height:46px}
+.hearts~.vq.revealed .vote strong{font-size:40px}
+.hearts~.vq.revealed .vote span{font-size:24px}
+.hearts~.vq .answer{gap:4px;padding:12px 36px}
+.hearts~.vq .answer h3{font-size:38px}
+.hearts~.vq .answer p{font-size:30px}
+.refill{position:absolute;inset:0;z-index:25;background:rgba(20,33,61,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;color:#fff;text-align:center}
+.refill h2{font-size:70px}
+.refill p{font-size:56px;font-family:var(--display);color:var(--sun)}
+
+/* ---------- Finala ---------- */
+.diploma{width:1360px;background:#fff;border:12px double var(--ink);border-radius:30px;padding:30px 40px;display:flex;flex-direction:column;align-items:center;gap:20px;box-shadow:0 14px 0 rgba(20,33,61,.2)}
+.diploma h1{font-size:76px}
+.diploma .row5{display:flex;gap:30px}
+.diploma .row5 figure{margin:0;width:200px;text-align:center;font-family:var(--display);font-size:25px;line-height:1.15;animation:badge 1s cubic-bezier(.2,1.4,.35,1) both}
+.diploma .row5 svg{width:140px;height:140px}
+.chant{display:flex;gap:40px}
+.chant b{font-family:var(--display);font-size:58px;color:#fff;border-radius:99px;padding:8px 40px}
+
+@media (prefers-reduced-motion:reduce){ .cloud,.robot .bob,.dash,.net line{animation:none!important} }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="cloud" style="top:110px;animation-duration:90s;animation-delay:-20s"></div>
+  <div class="cloud" style="top:300px;animation-duration:130s;animation-delay:-90s;scale:.7"></div>
+  <div class="cloud" style="top:520px;animation-duration:110s;animation-delay:-55s;scale:.55"></div>
+  <div class="hill"></div>
+  <main id="screen"></main>
+  <footer id="hud">
+    <button class="hbtn" id="bPrev" type="button" title="Înapoi (săgeată stânga)">◀</button>
+    <button class="hbtn main" id="bNext" type="button" title="Înainte (săgeată dreapta sau spațiu)">Înainte ▶</button>
+    <button class="hbtn" id="bMap" type="button" title="Harta (tasta H)">Harta</button>
+    <div id="shelf" aria-label="Insigne câștigate"></div>
+    <button id="timer" type="button" title="Cronometru. Clic: pornește sau oprește">▶ Cronometru</button>
+    <button class="hbtn" id="bSound" type="button" title="Sunet (tasta S)">Sunet: da</button>
+    <button class="hbtn" id="bFull" type="button" title="Ecran complet (tasta F)">Ecran complet</button>
+  </footer>
+</div>
+<div id="black" aria-hidden="true"></div>
+<noscript><p style="color:#fff;padding:20px">Prezentarea are nevoie de JavaScript.</p></noscript>
+
+<script>
+/* =====================================================================
+   DESENE
+   ===================================================================== */
+const svg=(vb,body,cls='')=>`<svg class="${cls}" viewBox="${vb}" aria-hidden="true">${body}</svg>`;
+
+const robot=(mood='')=>svg('0 0 300 360',`
+  <ellipse cx="150" cy="344" rx="80" ry="12" fill="#14213D" opacity=".15"/>
+  <g class="bob">
+    <path d="M150 62V30" stroke="#14213D" stroke-width="8"/>
+    <circle class="lamp" cx="150" cy="26" r="16" fill="#FFC933" stroke="#14213D" stroke-width="6"/>
+    <g class="arm-l"><path d="M70 205q-42 14-38 62" fill="none" stroke="#14213D" stroke-width="22" stroke-linecap="round"/><circle cx="32" cy="272" r="20" fill="#FFC933" stroke="#14213D" stroke-width="6"/></g>
+    <g class="arm-r"><path d="M230 205q42 14 38 62" fill="none" stroke="#14213D" stroke-width="22" stroke-linecap="round"/><circle cx="268" cy="272" r="20" fill="#FFC933" stroke="#14213D" stroke-width="6"/></g>
+    <rect x="105" y="292" width="28" height="42" rx="12" fill="#14213D"/><rect x="167" y="292" width="28" height="42" rx="12" fill="#14213D"/>
+    <rect x="68" y="188" width="164" height="116" rx="44" fill="#4C8DF6" stroke="#14213D" stroke-width="7"/>
+    <circle cx="150" cy="246" r="26" fill="#fff" stroke="#14213D" stroke-width="6"/><path d="M139 246l8 9 15-18" fill="none" stroke="#178A4C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="40" y="62" width="220" height="136" rx="56" fill="#fff" stroke="#14213D" stroke-width="7"/>
+    <rect x="64" y="84" width="172" height="94" rx="36" fill="#14213D"/>
+    <ellipse class="eye" cx="112" cy="122" rx="16" ry="19" fill="#7FF0E0"/><ellipse class="eye" cx="188" cy="122" rx="16" ry="19" fill="#7FF0E0"/>
+    <path d="${mood==='happy'?'M122 148q28 34 56 0z':'M126 152q24 20 48 0'}" fill="${mood==='happy'?'#7FF0E0':'none'}" stroke="#7FF0E0" stroke-width="7" stroke-linecap="round"/>
+  </g>`,'robot '+mood);
+
+const I='stroke="#14213D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+const ICON={
+  phone:svg('0 0 100 100',`<rect x="27" y="6" width="46" height="88" rx="11" fill="#4C8DF6" ${I}/><rect x="34" y="17" width="32" height="58" rx="3" fill="#fff"/><circle cx="50" cy="84" r="4" fill="#fff"/><path d="M40 34h20M40 46h14" ${I}/>`),
+  friend:svg('0 0 100 100',`<rect x="27" y="6" width="46" height="88" rx="11" fill="#2BB673" ${I}/><rect x="34" y="17" width="32" height="58" rx="3" fill="#fff"/><circle cx="50" cy="84" r="4" fill="#fff"/><circle cx="50" cy="46" r="13" fill="#FFC933" ${I}/><path d="M44 49q6 6 12 0" fill="none" ${I}/>`),
+  router:svg('0 0 100 100',`<rect x="10" y="58" width="80" height="28" rx="9" fill="#FFC933" ${I}/><path d="M26 58V34M74 58V34" ${I}/><circle cx="28" cy="72" r="4" fill="#178A4C"/><circle cx="43" cy="72" r="4" fill="#178A4C"/><path d="M36 36q14-14 28 0M27 24q23-24 46 0" fill="none" ${I}/>`),
+  cable:svg('0 0 100 100',`<path d="M12 22C80 10 90 48 50 52S14 92 88 80" fill="none" stroke="#14213D" stroke-width="17" stroke-linecap="round"/><path d="M12 22C80 10 90 48 50 52S14 92 88 80" fill="none" stroke="#FF8A3D" stroke-width="9" stroke-linecap="round"/><circle cx="12" cy="22" r="9" fill="#fff" ${I}/><circle cx="88" cy="80" r="9" fill="#fff" ${I}/>`),
+  server:svg('0 0 100 100',`<g fill="#9AA9C7" ${I}><rect x="20" y="8" width="60" height="26" rx="6"/><rect x="20" y="37" width="60" height="26" rx="6"/><rect x="20" y="66" width="60" height="26" rx="6"/></g><g fill="#2BE38B"><circle cx="33" cy="21" r="5"/><circle cx="33" cy="50" r="5"/><circle cx="33" cy="79" r="5"/></g><path d="M50 21h18M50 50h18M50 79h18" ${I}/>`),
+  antenna:svg('0 0 100 100',`<path d="M32 94L50 34l18 60M39 72h22M36 83l24-24M64 83L40 59" fill="none" ${I}/><circle cx="50" cy="28" r="7" fill="#D62828" ${I}/><path d="M33 14q-12 14 0 28M67 14q12 14 0 28M21 5q-22 23 0 46M79 5q22 23 0 46" fill="none" ${I}/>`),
+  city:svg('0 0 100 100',`<g ${I}><rect x="10" y="40" width="26" height="52" fill="#FF8A3D"/><rect x="36" y="14" width="30" height="78" fill="#4C8DF6"/><rect x="66" y="50" width="24" height="42" fill="#2BB673"/></g><path d="M45 30h12M45 48h12M45 66h12M18 56h10M18 72h10M73 66h10" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`),
+  chest:svg('0 0 100 100',`<path d="M14 48V36q0-20 36-20t36 20v12z" fill="#E0902F" ${I}/><rect x="14" y="48" width="72" height="38" rx="5" fill="#C9761C" ${I}/><rect x="40" y="40" width="20" height="24" rx="5" fill="#FFC933" ${I}/><circle cx="50" cy="52" r="4" fill="#14213D"/>`),
+  chat:svg('0 0 100 100',`<path d="M12 22q0-10 10-10h56q10 0 10 10v34q0 10-10 10H46L24 86V66h-2q-10 0-10-10z" fill="#CDF3DB" ${I}/><g fill="#14213D"><circle cx="32" cy="39" r="6"/><circle cx="50" cy="39" r="6"/><circle cx="68" cy="39" r="6"/></g>`),
+  blocks:svg('0 0 100 100',`<g ${I}><rect x="12" y="52" width="38" height="38" fill="#8B5A2B"/><rect x="50" y="52" width="38" height="38" fill="#9AA9C7"/><rect x="31" y="14" width="38" height="38" fill="#8B5A2B"/><path d="M31 14h38v13H31zM12 52h38v13H12z" fill="#2BB673"/></g>`),
+  trophy:svg('0 0 100 100',`<path d="M30 12h40v26q0 24-20 24T30 38z" fill="#FFC933" ${I}/><path d="M30 20H14q0 24 20 24M70 20h16q0 24-20 24" fill="none" ${I}/><path d="M50 62v18M32 90h36l-5-10H37z" fill="#FFC933" ${I}/>`)
+};
+
+/* Poza care călătorește: 3 animale, tăiată în 6 bucăți (3 pe lățime, 2 pe înălțime). Aceeași imagine se tipărește pentru joc. */
+const PICTURE=svg('0 0 400 300',`<rect width="400" height="300" fill="#8FD3FF"/><rect y="236" width="400" height="64" fill="#7BC47F"/>
+  <circle cx="40" cy="40" r="24" fill="#FFC933"/>
+  <g stroke="#14213D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="80" cy="246" rx="50" ry="40" fill="#C98F4F"/>
+    <ellipse cx="36" cy="138" rx="15" ry="34" fill="#8B5A2B" transform="rotate(14 36 138)"/><ellipse cx="124" cy="138" rx="15" ry="34" fill="#8B5A2B" transform="rotate(-14 124 138)"/>
+    <circle cx="80" cy="150" r="52" fill="#D9A066"/>
+    <ellipse cx="80" cy="172" rx="25" ry="19" fill="#F3D9B1"/>
+    <ellipse cx="80" cy="162" rx="9" ry="6" fill="#14213D"/>
+    <path d="M80 168v8M80 176q-9 8-17 0M80 176q9 8 17 0" fill="none"/>
+    <ellipse cx="80" cy="187" rx="7" ry="9" fill="#FF8FA3"/>
+    <ellipse cx="200" cy="250" rx="50" ry="40" fill="#F4A261"/>
+    <path d="M150 122L146 60l46 32zM250 122l4-62-46 32z" fill="#F4A261"/>
+    <circle cx="200" cy="152" r="58" fill="#F4A261"/>
+    <path d="M192 162h16l-8 10z" fill="#D62828" stroke-width="3"/>
+    <path d="M200 172q-10 14-22 4M200 172q10 14 22 4" fill="none"/>
+    <path d="M152 168l-24-4M154 180l-24 8M248 168l24-4M246 180l24 8" fill="none" stroke-width="4"/>
+    <ellipse cx="325" cy="250" rx="46" ry="38" fill="#ECEFF7"/>
+    <ellipse cx="308" cy="78" rx="13" ry="44" fill="#ECEFF7"/><ellipse cx="342" cy="82" rx="13" ry="44" fill="#ECEFF7"/>
+    <ellipse cx="308" cy="82" rx="5" ry="30" fill="#FFB3C6" stroke="none"/><ellipse cx="342" cy="86" rx="5" ry="30" fill="#FFB3C6" stroke="none"/>
+    <ellipse cx="325" cy="152" rx="42" ry="46" fill="#ECEFF7"/>
+    <ellipse cx="325" cy="163" rx="6" ry="4" fill="#FF8FA3" stroke-width="3"/>
+    <path d="M325 167v6M325 173q-8 7-14 1M325 173q8 7 14 1" fill="none" stroke-width="4"/>
+  </g>
+  <g fill="#14213D"><circle cx="64" cy="132" r="7"/><circle cx="96" cy="132" r="7"/><circle cx="180" cy="134" r="8"/><circle cx="220" cy="134" r="8"/><circle cx="311" cy="136" r="6.500"/><circle cx="339" cy="136" r="6.500"/></g>
+  <g fill="#fff"><circle cx="66" cy="129" r="2.500"/><circle cx="98" cy="129" r="2.500"/><circle cx="183" cy="131" r="3"/><circle cx="223" cy="131" r="3"/><circle cx="313" cy="133" r="2.500"/><circle cx="341" cy="133" r="2.500"/></g>
+  <g fill="#FFC933" stroke="#14213D" stroke-width="2"><circle cx="16" cy="272" r="6"/><circle cx="150" cy="276" r="6"/><circle cx="262" cy="280" r="6"/><circle cx="384" cy="270" r="6"/></g>`);
+
+const ENVELOPE=svg('0 0 110 78',`<rect x="4" y="4" width="102" height="70" rx="10" fill="#FFC933" stroke="#14213D" stroke-width="6"/><path d="M8 10l47 36 47-36" fill="none" stroke="#14213D" stroke-width="6" stroke-linejoin="round"/>`);
+const packetPiece=n=>`<svg viewBox="0 0 110 90" aria-hidden="true"><rect x="5" y="5" width="100" height="80" rx="10" fill="#fff" stroke="#14213D" stroke-width="6"/><text x="55" y="64" text-anchor="middle" font-size="52" font-weight="700" fill="#14213D" font-family="Segoe UI">${n}</text></svg>`;
+
+/* =====================================================================
+   NIVELURI
+   ===================================================================== */
+const LEVELS=[
+ {id:1,title:'Călătoria mesajului',badge:'Mesager',icon:'phone',color:'#4C8DF6',end:12,x:210,y:650},
+ {id:2,title:'Orașul Internet',badge:'Ghid al orașului',icon:'city',color:'#2BB673',end:16,x:450,y:420},
+ {id:3,title:'Comoara mea',badge:'Paznicul comorii',icon:'chest',color:'#E0902F',end:22,x:700,y:640},
+ {id:4,title:'Mesaje pe internet',badge:'Arbitrul mesajelor',icon:'chat',color:'#7B52D6',end:34,x:930,y:390},
+ {id:5,title:'Aventura din joc',badge:'Eroul din joc',icon:'blocks',color:'#D6577A',end:44,x:1170,y:610},
+ {id:6,title:'Marea finală',badge:null,icon:'trophy',color:'#FFC933',end:50,x:1420,y:380}
+];
+
+const badgeSVG=l=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3l12 9 15-1 5 14 13 8-4 15 4 15-13 8-5 14-15-1-12 9-12-9-15 1-5-14-13-8 4-15-4-15 13-8 5-14 15 1z" fill="${l.color}" stroke="#14213D" stroke-width="3"/><circle cx="50" cy="48" r="31" fill="#fff"/><g transform="translate(26 24) scale(.48)">${ICON[l.icon].replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></svg>`;
+
+/* =====================================================================
+   ECRANE
+   Fiecare ecran: html() + steps (câți pași apar) + enter()/onStep(k)
+   Elementele cu data-s="k" apar la pasul k.
+   ===================================================================== */
+const rn=()=>S.name||'Roboțelul';
+
+const talk=(text,extra='',mood='')=>`<div class="talk"><div>${robot(mood)}</div><div>
+  <div class="bubble"><span class="rn">${rn()}</span>${text}</div>${extra}</div></div>`;
+
+const stopHTML=(icon,title,sub='',s=null)=>`<div class="stop" ${s!==null?`data-s="${s}"`:''}><div class="ico">${ICON[icon]}</div><b>${title}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+
+const ROLES=[['phone','Telefon'],['router','Router'],['cable','Cablu'],['server','Server'],['antenna','Antenă'],['friend','Telefonul prietenului']];
+
+const levelTitle=id=>({level:id,html:()=>{const l=LEVELS[id-1];return `<div class="center" style="height:100%">
+  <span class="tag">${id<6?'Nivelul '+id:'Final'}</span><div class="badge" style="width:270px;height:270px">${badgeSVG(l)}</div><h1 class="title">${l.title}</h1></div>`},sound:'level'});
+
+const SLIDES=[
+ /* ---------- START ---------- */
+ {level:0,html:()=>`<div class="center" style="height:100%;gap:18px">
+    <span class="tag">Educație digitală · clasa a III-a D</span>
+    <h1 class="title">Misiunea<br>Explorator Digital</h1>
+    <div style="width:310px">${robot()}</div>
+    <div class="school">Școala Gimnazială „Alexandru Vaida – Voevod”<br><small>2026</small></div></div>`},
+ {level:0,html:()=>talk('Salut! Sunt un roboțel și am o misiune pentru voi. Dar mai întâi am nevoie de un nume. Cum să mă cheme?',
+    `<div class="names">${['Bit','Pixel','Zumzi'].map(n=>`<button type="button" class="name${S.name===n?' sel':''}" data-name="${n}">${n}</button>`).join('')}</div>`)},
+ {level:0,html:()=>talk(`${S.name?`Ce nume grozav! Eu sunt <b>${S.name}</b>.<br>`:''}Cine a folosit internetul azi?<br>Ce faceți pe internet? Ce jocuri vă jucați?`,'','happy')},
+ {level:0,html:()=>talk('<span class="mission">Misiunea voastră</span><span class="mtext">Să explorăm internetul și să rămânem în siguranță pe el. Pe hartă sunt 5 niveluri, iar la fiecare câștigați o insignă. Cu toate insignele deveniți <b>Exploratori Digitali!</b></span>')},
+ {level:0,steps:3,html:()=>`<div class="center" style="height:100%;gap:50px"><h2 class="h">Regulile exploratorilor</h2><div class="rows">
+    <div class="card row" data-s="1"><span class="num">1</span>La cartonașe așteptăm „3, 2, 1, sus!”.</div>
+    <div class="card row" data-s="2"><span class="num">2</span>Nu râdem de răspunsurile altora.</div>
+    <div class="card row" data-s="3"><span class="num">3</span>E în regulă să greșești. De aceea ne jucăm.</div></div></div>`},
+ {map:true,level:0,next:1},
+
+ /* ---------- NIVELUL 1 ---------- */
+ levelTitle(1),
+ {level:1,steps:1,html:()=>`<div class="center" style="height:100%;gap:20px">
+    <h2 class="h">Ce credeți că e internetul?</h2>
+    <div data-s="1" class="center" style="gap:14px">${netSVG()}
+    <p class="card sun big">Foarte multe calculatoare din toată lumea, <br>legate între ele.</p></div>
+    </div>`},
+ {level:1,steps:6,html:()=>`<div class="center" style="height:100%;gap:80px">
+    <h2 class="h">Cum ajunge mesajul la prietenul tău?</h2>
+    <div class="chain long" id="chain">
+      ${stopHTML('phone','Telefonul tău')}
+      ${stopHTML('router','Wi-Fi sau antenă','fără fir',1)}
+      ${stopHTML('cable','Cabluri','drumul cel lung',2)}
+      ${stopHTML('server','Server','un calculator puternic, mereu pornit',3)}
+      ${stopHTML('cable','Cabluri','din nou la drum',4)}
+      ${stopHTML('antenna','Wi-Fi sau antenă','iar fără fir',5)}
+      ${stopHTML('friend','Telefonul prietenului','mesaj primit!',6)}
+      <div class="packet">${ENVELOPE}</div>
+    </div></div>`,
+   onStep:(k,fwd)=>{if(k&&fwd)travel(k-1,k)}},
+ {level:1,steps:1,html:()=>`<div class="center" style="height:100%;gap:36px">
+    <span class="tag">Întrebare-surpriză</span>
+    <h2 class="h">Cum ajunge un mesaj din România în America?</h2>
+    <div class="opts">
+      <div class="card opt bad">${svg('0 0 300 210',`<g class="sat"><rect x="118" y="75" width="64" height="60" rx="10" fill="#9AA9C7" ${I}/><path d="M118 105H92M182 105h26" ${I}/><rect x="24" y="82" width="68" height="46" fill="#4C8DF6" ${I}/><rect x="208" y="82" width="68" height="46" fill="#4C8DF6" ${I}/><path d="M150 75V45" ${I}/><circle cx="150" cy="38" r="9" fill="#FFC933" ${I}/></g>`)}Prin sateliți</div>
+      <div class="card opt good">${svg('0 0 300 210',`<rect x="4" y="30" width="292" height="150" rx="16" fill="#4C8DF6" ${I}/><path d="M6 158q70-30 140-4t148-12v24q0 14-16 14H22q-16 0-16-14z" fill="#E9CC8F"/><path d="M12 64q40 108 130 96t146-96" fill="none" stroke="#14213D" stroke-width="16" stroke-linecap="round"/><path d="M12 64q40 108 130 96t146-96" fill="none" stroke="#FF8A3D" stroke-width="8" stroke-linecap="round"/><path d="M180 70q22-24 48 0-26 24-48 0l-20-14v28z" fill="#FFC933" ${I}/><circle cx="214" cy="66" r="3.5" fill="#14213D"/>`)}Prin cabluri pe fundul oceanului</div>
+    </div>
+    <p class="card sun big" data-s="1">Mai ales prin <b>cabluri pe fundul oceanului!</b></p></div>`,
+   onStep:(k,fwd,el)=>{el.classList.toggle('answered',k>0);if(k&&fwd)play('good')}},
+ {level:1,steps:3,html:()=>`<div class="center" style="height:100%;gap:24px">
+    <span class="tag">Jocul din bănci</span><h2 class="h">Voi sunteți internetul!</h2>
+    <div class="chain roles">${ROLES.map(r=>stopHTML(r[0],r[1])).join('')}</div>
+    <div class="rows" style="width:1150px;gap:14px">
+      <div class="card row" data-s="1" style="padding:14px 30px;font-size:36px"><span class="num">1</span>Telefonul trimite câte o bucată din poză.</div>
+      <div class="card row" data-s="2" style="padding:14px 30px;font-size:36px"><span class="num">2</span>Primești bucata, spui rolul tău și o dai mai departe.</div>
+      <div class="card row" data-s="3" style="padding:14px 30px;font-size:36px"><span class="num">3</span>Telefonul prietenului reface poza și o ridică.</div>
+    </div></div>`},
+ {level:1,steps:1,html:()=>`<div class="center" style="height:100%;gap:44px">
+    <h2 class="h" id="gameH">Trimiteți bucățile!</h2>
+    <div class="chain roles" id="chain">${ROLES.map(r=>stopHTML(r[0],r[1])).join('')}<div class="packet">${packetPiece(1)}</div></div>
+    <div class="photo">${[0,1,2,3,4,5].map(i=>{const c=i%3,r=(i/3)|0,off=[[-470,40],[-340,-50],[470,30],[-330,-45],[340,-50],[400,-40]][i],rot=[-9,7,8,-6,-5,10][i];
+      return `<div class="piece" style="left:${(c*133.33).toFixed(2)}px;top:${r*150}px;transform:translate(${off[0]}px,${off[1]}px) rotate(${rot}deg)"><div style="position:absolute;left:${(-c*133.33).toFixed(2)}px;top:${-r*150}px">${PICTURE}</div><i>${i+1}</i></div>`}).join('')}</div></div>`,
+   enter:()=>loopPackets(),
+   onStep:(k,fwd,el)=>{el.querySelector('.photo').classList.toggle('joined',k>0);
+     el.querySelector('.packet').style.visibility=k?'hidden':'';
+     el.querySelector('#gameH').textContent=k?'Poza a ajuns întreagă!':'Trimiteți bucățile!';if(k&&fwd){play('good');confetti(60)}}},
+ {level:1,steps:2,html:()=>{
+    const pos=[[575,100],[330,0],[820,0],[90,100],[1060,100],[330,210],[820,210]];
+    return `<div class="center" style="height:100%;gap:36px"><span class="tag">Runda 2</span>
+    <h2 class="h">Prietenul trimite poza și altora...</h2>
+    <div class="copies">${pos.map(([x,y],i)=>`<div class="copy${i?' hide':''}" style="left:${x}px;top:${y}px;--dx:${575-x}px;--dy:${80-y}px;transition-delay:${i*.09}s">${PICTURE}</div>`).join('')}</div>
+    <p class="card sun big" data-s="2">Mai poți s-o iei înapoi?</p></div>`},
+   onStep:(k,fwd,el)=>{el.querySelectorAll('.copy').forEach((c,i)=>{if(i)c.classList.toggle('hide',k<1)});if(k===1&&fwd)play('whoosh')}},
+ {level:1,steps:3,html:()=>`<div class="center" style="height:100%;gap:50px"><h2 class="h">Ce am aflat?</h2><div class="rows">
+    <div class="card row" data-s="1"><span class="num">1</span>Mesajele circulă pe bucățele.</div>
+    <div class="card row" data-s="2"><span class="num">2</span>Trec prin multe locuri.</div>
+    <div class="card row sun" data-s="3"><span class="num" style="background:#fff">3</span><span>Ce ai trimis poate fi salvat.<br>Nu mai poți să-l iei înapoi de peste tot.</span></div></div></div>`},
+ {badge:1,level:1},
+ {map:true,level:1,next:2}
+];
+
+/* ---------- ajutoare pentru ecranele de mai jos ---------- */
+const X_ICON=svg('0 0 48 48','<circle cx="24" cy="24" r="22" fill="#fff"/><path d="M16 16l16 16M32 16L16 32" stroke="#D62828" stroke-width="6" stroke-linecap="round"/>');
+const OK_ICON=svg('0 0 48 48','<circle cx="24" cy="24" r="22" fill="#fff"/><path d="M14 25l7 7 14-15" fill="none" stroke="#178A4C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>');
+
+const voteBtn=(c,title,sub,correct)=>`<button type="button" class="vote ${c}${correct===c?' right':''}" data-vote="${c}">${c==='red'?X_ICON:OK_ICON}<strong>${title}</strong><span>${sub}</span></button>`;
+
+/* corpul unei întrebări cu cartonașe: întrebare, două cartonașe, răspuns */
+function voteBody(o,top=''){
+  const red=o.red||['ROȘU','Nu e în siguranță'],green=o.green||['VERDE','E în regulă'];
+  return `<div class="vq">${top}<h2 class="q">${o.q}</h2>
+    <div class="votes">${voteBtn('red',red[0],red[1],o.a)}${voteBtn('green',green[0],green[1],o.a)}</div>
+    <div class="fb"></div>
+    <div class="card answer" data-s="1">${o.head?`<h3 class="${o.a}">${o.head}</h3>`:''}<p>${o.why}</p>${o.todo?`<p><b>Ce faci?</b> ${o.todo}</p>`:''}${o.extra||''}</div></div>`;
+}
+/* rândul de sus: numărul întrebării + butonul de numărătoare */
+const counter=(label)=>`<div style="display:flex;gap:18px;justify-content:center;align-items:center"><span class="tag">${label}</span><button type="button" class="count" data-count title="Tasta C">3, 2, 1, sus!</button></div>`;
+const voteSlide=(level,id,o,wrap)=>({level,vote:id,correct:o.a,steps:1,html:()=>wrap(o)});
+
+const listSlide=(level,title,rows,lastSun=false)=>({level,steps:rows.length,html:()=>`<div class="center" style="height:100%;gap:30px"><h2 class="h">${title}</h2><div class="rows" style="gap:20px;width:1250px">
+  ${rows.map((t,i)=>`<div class="card row${lastSun&&i===rows.length-1?' sun':''}" data-s="${i+1}"><span class="num"${lastSun&&i===rows.length-1?' style="background:#fff"':''}>${i+1}</span><span>${t}</span></div>`).join('')}</div></div>`});
+
+const messageSlide=(level,title,text,after='')=>({level,html:()=>`<div class="center" style="height:100%;gap:50px"><span class="tag">${title}</span>
+  <p class="card sun big" style="font-size:56px;max-width:1300px;padding:50px 60px">${text}</p>${after}</div>`});
+
+const endLevel=(id)=>{SLIDES.push({badge:id,level:id},{map:true,level:id,next:id+1})};
+
+/* =====================================================================
+   NIVELUL 2: ORAȘUL INTERNET
+   ===================================================================== */
+const CITY=[
+ {q:'Vrei să afli informații sau să citești o carte. Unde mergi?',name:'Biblioteca',use:'cauți informații',web:'Google, Wikipedia',color:'#E0902F',
+  art:'<path d="M20 120L125 55l105 65z" fill="#fff" stroke="#14213D" stroke-width="6" stroke-linejoin="round"/><path d="M95 105h26v-18l9 6 9-6v18h16" fill="none" stroke="#14213D" stroke-width="5"/>'},
+ {q:'Vrei să-i trimiți o scrisoare bunicii.',name:'Poșta',use:'mesaje și apeluri video',web:'WhatsApp, e-mail',color:'#D62828',
+  art:'<rect x="75" y="55" width="100" height="66" rx="8" fill="#FFC933" stroke="#14213D" stroke-width="6"/><path d="M79 61l46 34 46-34" fill="none" stroke="#14213D" stroke-width="6" stroke-linejoin="round"/>'},
+ {q:'Vrei să te uiți la un film?',name:'Cinematograful',use:'filmulețe',web:'YouTube',color:'#7B52D6',
+  art:'<circle cx="125" cy="86" r="42" fill="#fff" stroke="#14213D" stroke-width="6"/><path d="M112 66l34 20-34 20z" fill="#D62828"/>'},
+ {q:'Vrei să exersezi tabla înmulțirii.',name:'Școala',use:'lecții și exerciții',web:'aplicații de exerciții, platforma școlii',color:'#4C8DF6',
+  art:'<path d="M125 122V30" stroke="#14213D" stroke-width="6"/><path d="M128 32h56l-14 18 14 18h-56z" fill="#FFC933" stroke="#14213D" stroke-width="5" stroke-linejoin="round"/><circle cx="82" cy="94" r="25" fill="#fff" stroke="#14213D" stroke-width="6"/><path d="M82 80v14l11 7" fill="none" stroke="#14213D" stroke-width="5"/>'},
+ {q:'Vrei să te joci cu un coleg.',name:'Locul de joacă',use:'jocuri online',web:'Roblox, Minecraft',color:'#2BB673',
+  art:'<rect x="62" y="62" width="126" height="62" rx="31" fill="#fff" stroke="#14213D" stroke-width="6"/><path d="M94 80v26M81 93h26" stroke="#14213D" stroke-width="7" stroke-linecap="round"/><circle cx="148" cy="85" r="7" fill="#D62828"/><circle cx="165" cy="101" r="7" fill="#4C8DF6"/>'}
+];
+const houseSVG=c=>svg('0 0 250 330',`${c.art}<rect x="25" y="125" width="200" height="205" fill="${c.color}" stroke="#14213D" stroke-width="6"/>
+  <g fill="#FFF3C4" stroke="#14213D" stroke-width="5"><rect x="48" y="150" width="46" height="46"/><rect x="156" y="150" width="46" height="46"/><rect x="48" y="222" width="46" height="46"/><rect x="156" y="222" width="46" height="46"/></g>
+  <path d="M100 330v-62q25-26 50 0v62z" fill="#14213D"/>`);
+
+SLIDES.push(
+ levelTitle(2),
+ {level:2,html:()=>talk('Internetul e ca un <b>oraș uriaș</b>. Ce clădiri găsim în el?')},
+ {level:2,steps:CITY.length*2-1,html:()=>`<div class="center" style="height:100%;gap:22px">
+    <p class="card big" id="cityQ" style="max-width:1400px;min-height:120px"></p>
+    <div class="city">${CITY.map(c=>`<div class="house">${houseSVG(c)}</div>`).join('')}</div>
+    <div class="houses-lbl">${CITY.map(c=>`<div><b>${c.name}</b>${c.use}<span>Pe internet: ${c.web}</span></div>`).join('')}</div></div>`,
+  onStep:(k,fwd,el)=>{
+    const cur=Math.floor(k/2),open=k%2===1;
+    el.querySelector('#cityQ').textContent=CITY[cur].q;
+    el.querySelectorAll('.house').forEach((h,i)=>{h.classList.toggle('lit',i<cur||(i===cur&&open));h.classList.toggle('now',i===cur&&open)});
+    el.querySelectorAll('.houses-lbl div').forEach((h,i)=>h.classList.toggle('lit',i<cur||(i===cur&&open)));
+    if(open&&fwd)play('good');
+  }},
+ {level:2,html:()=>talk('Într-un oraș adevărat mergi singur oriunde?<br>Vorbești cu orice necunoscut?')},
+ messageSlide(2,'Ce am aflat?','Internetul e un oraș mare. Are locuri minunate, dar și <b>străzi pe care nu mergi singur.</b>')
+);
+endLevel(2);
+
+/* =====================================================================
+   NIVELUL 3: COMOARA MEA
+   ===================================================================== */
+const BALLOON=svg('0 0 100 100',`<path d="M50 66q-6 12 4 18t-2 14" fill="none" ${I}/><ellipse cx="50" cy="36" rx="30" ry="32" fill="#2BB673" ${I}/><path d="M44 74h12l-6-8z" fill="#2BB673" ${I}/><ellipse cx="40" cy="25" rx="7" ry="10" fill="#fff" opacity=".7"/>`);
+
+const SECRETS=[
+ {t:'Ce culoare îți place?',s:'culoarea preferată',a:'green',why:'Nu arată cine ești sau unde ești.'},
+ {t:'Unde stai?',s:'adresa',a:'red',why:'Cu adresa, cineva te poate găsi.'},
+ {t:'Ce joc îți place?',s:'jocul preferat',a:'green',why:'Poți vorbi despre joc.'},
+ {t:'La ce școală înveți?',s:'școala',a:'red',why:'Arată unde ești în fiecare zi.'},
+ {t:'Cum te cheamă, cu nume și prenume?',s:'numele complet',a:'red',why:'În joc folosești o poreclă.'},
+ {t:'Care e parola ta?',s:'parola',a:'red',why:'Parola nu se dă nimănui din joc.'},
+ {t:'Ce număr de telefon ai?',s:'numărul de telefon',a:'red',why:'Cu numărul, te poate suna și îți poate scrie.'}
+];
+
+SLIDES.push(
+ levelTitle(3),
+ {level:3,html:()=>`<div class="center" style="height:100%;gap:40px"><h2 class="h">Spun sau păstrez?</h2>
+    <p class="card big">O persoană pe care o știi <b>doar de pe internet</b> te întreabă ceva.<br>Îi spui?</p>
+    <div class="sort" style="width:1100px">
+      <div class="card" style="background:#FFE1E1">${ICON.chest}<h3>Roșu: păstrez</h3></div>
+      <div class="card" style="background:#DDF6E6">${BALLOON}<h3>Verde: pot spune</h3></div></div></div>`},
+ ...SECRETS.map((x,i)=>voteSlide(3,'s'+i,{q:`„${x.t}”`,a:x.a,red:['ROȘU','Păstrez'],green:['VERDE','Pot spune'],why:x.why,
+    extra:`<div class="dest" style="justify-content:center">${x.a==='red'?ICON.chest+'Intră în cufărul cu lacăt':BALLOON+'Merge în balonul „pot spune”'}</div>`},
+    o=>voteBody(o,counter(`Spun sau păstrez? ${i+1} din ${SECRETS.length}`)))),
+ {level:3,html:()=>`<div class="center" style="height:100%;gap:36px"><h2 class="h">Comoara mea</h2>
+    <div class="sort">
+      <div class="card" style="background:#FFE1E1">${ICON.chest}<h3>Păstrez în cufăr</h3><ul>${SECRETS.filter(x=>x.a==='red').map(x=>`<li>${x.s}</li>`).join('')}</ul></div>
+      <div class="card" style="background:#DDF6E6">${BALLOON}<h3>Pot spune</h3><ul>${SECRETS.filter(x=>x.a==='green').map(x=>`<li>${x.s}</li>`).join('')}</ul></div></div>
+    <p class="card sun" style="font-size:36px">Pune prea multe întrebări sau te simți ciudat? <b>Te oprești.</b></p></div>`},
+ {level:3,steps:1,html:()=>`<div class="center" style="height:100%;gap:60px">${''}<h2 class="h">Care parolă e mai greu de ghicit?</h2>
+    <div class="passes"><div class="card pass bad">123456<small data-s="1">Se ghicește imediat.</small></div>
+    <div class="card pass good">Broasca!Mananca7Nori<small data-s="1">Mult mai greu de ghicit!</small></div></div></div>`,
+  onStep:(k,fwd,el)=>{el.classList.toggle('answered',k>0);if(k&&fwd)play('good')}},
+ listSlide(3,'O parolă puternică',[
+    'E lungă: câteva cuvinte amuzante, un număr și un semn.',
+    'Nu pui numele tău, data nașterii sau numele animalului.',
+    'E ca periuța de dinți: nu o împarți cu prietenii.',
+    'O știi tu și părinții tăi.'])
+);
+
+const POWERS=[
+ {t:'STOP',c:'#D62828',d:'Nu răspunzi, nu apeși, nu trimiți.',g:'Gest: palma în față',
+  art:`<circle cx="50" cy="50" r="46" fill="#D62828" ${I}/><path d="M36 55V31a4.500 4.500 0 0 1 9 0v15V24a4.500 4.500 0 0 1 9 0v22V27a4.500 4.500 0 0 1 9 0v21V35a4.500 4.500 0 0 1 9 0v27q0 18-20 18-13 0-20-12L23 55q-2-8 6-6z" fill="#fff" stroke="#14213D" stroke-width="3" stroke-linejoin="round"/>`},
+ {t:'BLOCHEAZĂ',c:'#14213D',d:'Blochezi persoana sau închizi.',g:'Gest: brațele în X',
+  art:`<circle cx="50" cy="50" r="46" fill="#14213D"/><path d="M28 28l44 44M72 28L28 72" stroke="#FFC933" stroke-width="15" stroke-linecap="round"/>`},
+ {t:'SPUNE',c:'#178A4C',d:'Arăți unui adult de încredere.',g:'Gest: mâinile la gură, ca o portavoce',
+  art:`<circle cx="50" cy="50" r="46" fill="#178A4C" ${I}/><path d="M24 42h14l28-18v52L38 58H24z" fill="#fff" stroke="#14213D" stroke-width="4" stroke-linejoin="round"/><path d="M34 59l5 18h10l-5-17" fill="#fff" stroke="#14213D" stroke-width="4" stroke-linejoin="round"/><path d="M73 38q9 12 0 24" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`}
+];
+endLevel(3);
+
+/* =====================================================================
+   NIVELUL 4: MESAJE PE WHATSAPP
+   ===================================================================== */
+const RADU=svg('0 0 200 120','<rect width="200" height="120" fill="#9AD4FF"/><rect y="92" width="200" height="28" fill="#7BC47F"/><circle cx="100" cy="60" r="34" fill="#FFD9A8"/><path d="M68 40q32-30 64 0" fill="#5B3A29"/><circle cx="87" cy="54" r="5" fill="#14213D"/><circle cx="114" cy="50" r="8" fill="#14213D"/><path d="M82 74q20 14 38-4" fill="none" stroke="#14213D" stroke-width="4" stroke-linecap="round"/><ellipse cx="108" cy="84" rx="8" ry="10" fill="#E5383B"/>');
+
+const CHATS=[
+ {who:['Număr necunoscut','+40 7•• ••• •••','?','#7D8AA6'],
+  msgs:['Salut! Eu sunt Andrei, am 11 ani 😊','Acum suntem prieteni. Cum te cheamă și unde stai?','Trimite-mi o poză cu tine!'],
+  q:'Îi răspunzi și îi trimiți poza?',a:'red',head:'Roșu. Nu trimiți nimic.',
+  why:'Pe internet, nu toți sunt cine spun că sunt. Cineva care zice că are 11 ani poate fi un adult.',
+  todo:'Nu răspunzi. Blochezi numărul și arăți mesajele unui adult.'},
+ {who:['Bunica','în contactele tale','B','#E07A5F'],
+  msgs:['Am făcut un tort de ciocolată! 🎂','Vii mâine la masă?'],
+  q:'Îi răspunzi bunicii?',a:'green',head:'Verde. Poți răspunde.',
+  why:'E numărul bunicii, pe care o cunoști, iar mesajul e simplu și prietenos.',
+  todo:'Îi răspunzi și le spui și părinților.'},
+ {who:['Număr necunoscut','+40 7•• ••• •••','?','#7D8AA6'],
+  msgs:['🎉 FELICITĂRI! Ai câștigat un telefon nou!','Apasă repede, ai doar 5 minute: <span class="link">ia-telefonul.example/castig</span>'],
+  q:'Apeși pe link?',a:'red',head:'Roșu. Nu apeși.',
+  why:'Premiile pe care nu le-ai cerut sunt de multe ori o păcăleală. Linkul poate fura parole. „Doar 5 minute” e un truc, ca să nu te gândești.',
+  todo:'Nu apeși pe link. Ștergi mesajul sau blochezi numărul și spui unui adult.'},
+ {who:['Super glume 😂','213 membri','S','#8E5BD9'],
+  msgs:[{sys:'+40 7•• ••• ••• te-a adăugat în grup'},'Bine ai venit! 😎 Vino și pe canalul nostru secret.','Apasă aici: <span class="link">intra-pe-canal.example</span>'],
+  q:'Rămâi în grup și intri pe „canalul secret”?',a:'red',head:'Roșu. Ieși din grup.',
+  why:'În grup sunt sute de oameni pe care nu îi cunoști. Nu poți ști ce vor scrie sau trimite.',
+  todo:'Ieși din grup, nu apeși pe linkuri și spui unui adult.'},
+ {who:['Denisa','colegă, în contactele tale','D','#D6577A'],
+  msgs:['🍀 Mâine la ora 16:00 o să ți se întâmple ceva foarte bun!','Dar numai dacă trimiți acest mesaj la încă 4 prieteni.','Nu rupe lanțul! ⏳'],
+  q:'Trimiți mesajul la încă 4 prieteni?',a:'red',head:'Roșu. Nu îl trimiți mai departe.',
+  why:'Un mesaj nu poate face să se întâmple ceva bun sau rău. E un mesaj în lanț: te păcălește ca să îl răspândești.',
+  todo:'Nu îl trimiți și îl ștergi. Nu pățești nimic dacă rupi lanțul. Dacă te sperie, spui unui adult.'},
+ {who:['Clasa a III-a','grup cu colegii','C','#2A9D8F'],
+  msgs:[RADU+'Uitați ce poză am făcut cu Radu la sport 🤣','Trimiteți-o mai departe la toți!'],
+  q:'Trimiți poza mai departe?',a:'red',head:'Roșu. Nu o trimiți.',
+  why:'Radu se poate simți prost. Dacă o trimiți, participi și tu. Poza poate fi salvată de alții.',
+  todo:'Nu o trimiți. Spui învățătoarei sau unui părinte. Poți scrie: „Nu e frumos, ștergeți poza.”'},
+ {who:['Un „prieten” nou','număr necunoscut','?','#7D8AA6'],
+  msgs:['Ești foarte isteț! 😊','Hai să vorbim doar noi doi.','Să nu spui nimănui. Să fie secretul nostru, bine?'],
+  q:'Păstrezi secretul?',a:'red',head:'Roșu. Nu păstrezi secretul.',
+  why:'Nimeni nu are voie să-ți ceară să ascunzi ceva de părinți. E un semn de alarmă.',
+  todo:'Nu răspunzi. Arăți mesajele părinților imediat și blochezi numărul.'},
+ {who:['Damian','coleg, în contactele tale','D','#F4A261'],
+  msgs:['Fă provocarea și filmează-te! Toți din clasă au făcut-o.','Dacă nu, ești fricos 😏',{me:'Mamă, uite ce mesaj am primit. Mă simt ciudat.'}],
+  q:'E bine că i-ai arătat mamei mesajul?',a:'green',head:'Verde. Bravo!',
+  why:'Când un mesaj te face să te simți prost sau speriat, un adult te poate ajuta.',
+  todo:'Exact asta: arăți mesajul. Ai procedat bine.'}
+];
+
+const phoneWrap=(c,i)=>o=>`<div class="wa"><div class="mobile">
+  <div class="mtop"><span class="ava" style="background:${c.who[3]}">${c.who[2]}</span><div><b>${c.who[0]}</b><small>${c.who[1]}</small></div></div>
+  <div class="mchat">${c.msgs.map((m,j)=>`<div class="${m.sys?'msys':m.me?'msg me':'msg'}" style="animation-delay:${(.5+j*1.1).toFixed(1)}s">${m.sys||m.me||m}</div>`).join('')}</div></div>
+  ${voteBody(o,counter(`Mesajul ${i+1} din ${CHATS.length}`))}</div>`;
+
+SLIDES.push(
+ levelTitle(4),
+ {level:4,html:()=>talk('Citiți mesajul de pe telefon, apoi ridicați un cartonaș!<br><span style="color:#0B6B3A">Verde: e în regulă.</span><br><span style="color:#A31515">Roșu: stop, nu e în siguranță.</span>')},
+ ...CHATS.map((c,i)=>voteSlide(4,'w'+i,c,phoneWrap(c,i)))
+);
+endLevel(4);
+
+/* =====================================================================
+   NIVELUL 5: AVENTURA DIN JOC (desene proprii, fără sigle sau personaje oficiale)
+   ===================================================================== */
+const R=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="#14213D" stroke-width="4"/>`;
+const HERO=svg('0 0 210 190',R(70,8,70,62,'#FFD9A8')+R(70,8,70,18,'#8B5A2B')+R(86,38,10,10,'#14213D')+R(116,38,10,10,'#14213D')+R(92,56,28,6,'#14213D')+R(62,70,86,70,'#2F6FE4')+R(34,72,28,64,'#FFD9A8')+R(148,72,28,64,'#FFD9A8')+R(66,140,34,44,'#42547A')+R(110,140,34,44,'#42547A'),'pix');
+const castle=broken=>R(40,80,130,104,'#B9C2D6')+R(16,50,44,134,'#9AA9C7')+(broken?`<g transform="rotate(24 172 130)">${R(150,90,44,80,'#9AA9C7')}</g>`+R(150,166,26,20,'#9AA9C7')+R(188,168,18,16,'#B9C2D6')+R(118,170,20,16,'#9AA9C7')+'<path d="M92 80l16 28-18 20 20 26" fill="none" stroke="#14213D" stroke-width="6"/>':R(150,50,44,134,'#9AA9C7')+R(150,30,14,20,'#9AA9C7')+R(180,30,14,20,'#9AA9C7')+'<path d="M105 80V24" stroke="#14213D" stroke-width="5"/><path d="M107 24h38l-10 13 10 13h-38z" fill="#D62828"/>')+R(16,30,14,20,'#9AA9C7')+R(46,30,14,20,'#9AA9C7')+R(86,136,38,48,'#8B5A2B');
+const PIXART={
+  castle:castle(false),
+  broken:castle(true),
+  coins:[[30,120],[88,120],[146,120],[59,70],[117,70],[88,20]].map(([x,y])=>R(x,y,48,48,'#FFC933')+R(x+16,y+14,16,20,'#E0902F')).join(''),
+  gift:R(36,86,138,98,'#7B52D6')+R(26,60,158,30,'#9A74E8')+R(90,60,30,124,'#FFC933')+R(62,30,34,30,'#FFC933')+R(114,30,34,30,'#FFC933'),
+  camera:R(24,58,162,110,'#42547A')+R(60,36,60,22,'#42547A')+'<circle cx="105" cy="113" r="38" fill="#9AD4FF" stroke="#14213D" stroke-width="8"/><circle cx="105" cy="113" r="15" fill="#14213D"/>'+R(150,72,22,16,'#D62828'),
+  shirt:'<path d="M70 26h20q15 20 30 0h20l52 34-24 42-20-12v94H62V90l-20 12-24-42z" fill="#D6577A" stroke="#14213D" stroke-width="5" stroke-linejoin="round"/>'+R(88,108,34,34,'#FFC933'),
+  mod:R(40,110,130,74,'#8B5A2B')+R(40,100,130,24,'#2BB673')+'<path d="M88 10h34v44h22l-39 42-39-42h22z" fill="#FFC933" stroke="#14213D" stroke-width="5" stroke-linejoin="round"/>'
+};
+const pix=n=>svg('0 0 210 190',PIXART[n],'pix');
+
+const GAME=[
+ {art:'castle',scene:'Un <b>coleg de clasă</b> te invită să construiți împreună un castel. Părinții știu că vă jucați.',
+  q:'Intri?',a:'green',head:'Verde. Distracție plăcută!',why:'Să te joci cu cineva cunoscut, cu voia părinților, e distractiv.'},
+ {art:'coins',scene:'„Vrei <b>10.000 de Robux gratis</b>? Spune-mi parola ta!”',
+  q:'Îi dai parola?',a:'red',head:'Roșu. E păcăleală!',why:'Cu parola ta, îți poate lua contul. Nu răspunzi și spui unui adult.'},
+ {art:'gift',scene:'Un jucător necunoscut îți dă cadouri în joc, apoi zice: „Hai să vorbim pe <b>Discord</b> sau pe <b>WhatsApp</b>.”',
+  q:'Mergi?',a:'red',head:'Roșu. Rămâi unde ești.',why:'Un cadou nu îl face prieten. Nu muți discuția în altă parte. Blochezi și spui.'},
+ {art:'camera',scene:'„Câți ani ai? Ești singur acasă? <b>Pornește camera!</b>”',
+  q:'Răspunzi?',a:'red',head:'Roșu. Închizi!',why:'Închizi discuția și spui imediat unui adult.'},
+ {art:'shirt',scene:'Vezi un costum grozav pentru personajul tău. <b>Cardul mamei</b> e salvat în telefon.',
+  q:'Apeși „Cumpără” fără să întrebi?',a:'red',head:'Roșu. Întrebi mai întâi.',why:'Sunt bani adevărați. Întrebi mereu înainte.'},
+ {art:'mod',scene:'Un filmuleț spune: „Descarcă acest <b>mod super</b> pentru Minecraft!”',
+  q:'Îl descarci singur?',a:'red',head:'Roșu. Nu singur.',why:'Poate ascunde viruși. Instalezi ceva doar împreună cu un adult.'},
+ {art:'broken',scene:'Cineva îți dărâmă castelul și te jignește. Nu îl insulți înapoi: îl <b>blochezi</b>, îl <b>raportezi</b> și spui unui adult.',
+  q:'Ai făcut bine?',a:'green',head:'Verde. Ai făcut foarte bine!',why:'Nu răspunzi la răutate cu răutate. Nu ești tu de vină.'}
+];
+
+const gameWrap=(g,i)=>o=>`<div class="hearts" role="img"></div>${voteBody(o,`${counter(`Aventura ${i+1} din ${GAME.length}`)}
+  <div class="world">${HERO}<div class="says">${g.scene}</div>${pix(g.art)}</div>`)}`;
+
+SLIDES.push(
+ levelTitle(5),
+ {level:5,enter:()=>{S.hearts=3},html:()=>`<div class="center" style="height:100%;gap:34px">
+    <h2 class="h">Personajul vostru intră într-un joc cu blocuri</h2>
+    <div class="world">${HERO}${pix('castle')}</div>
+    <div style="display:flex;gap:20px">${[1,2,3].map(()=>HEART(true).replace('<svg ','<svg style="width:100px;height:92px" ')).join('')}</div>
+    <p class="card big">Aveți <b>3 inimi</b>. Păziți-le!<br><span style="color:#0B6B3A">Verde: fac asta.</span> &nbsp; <span style="color:#A31515">Roșu: nu fac asta.</span></p></div>`},
+ ...GAME.map((g,i)=>({...voteSlide(5,'g'+i,{...g,green:['VERDE','Fac asta'],red:['ROȘU','Nu fac asta']},gameWrap(g,i)),hearts:true}))
+);
+endLevel(5);
+
+/* =====================================================================
+   MAREA FINALĂ
+   ===================================================================== */
+const TEST=[
+ {q:'E în regulă ca părinții să-mi știe parola.',a:'green',why:'Parola o știi tu și părinții tăi.'},
+ {q:'Dacă cineva spune că are 10 ani, sigur are 10 ani.',a:'red',why:'Pe internet, nu toți sunt cine spun că sunt.'},
+ {q:'O poză trimisă o pot șterge de peste tot oricând.',a:'red',why:'Ce ai trimis poate fi salvat de alții.'},
+ {q:'Fac pauze când stau la ecran.',a:'green',why:'Ochii și corpul au nevoie de odihnă.'},
+ {q:'Dacă am greșit, e mai bine să ascund.',a:'red',why:'Spui unui adult de încredere. Așa te poate ajuta.'}
+];
+
+SLIDES.push(
+ levelTitle(6),
+ ...TEST.map((x,i)=>voteSlide(6,'t'+i,{...x,red:['ROȘU','Nu e așa'],green:['VERDE','Așa e']},o=>voteBody(o,counter(`Testul arbitrului ${i+1} din ${TEST.length}`)))),
+ listSlide(6,'Echilibru: și fără ecran!',[
+    'Fac pauze, ca să se odihnească ochii.',
+    'La masă și înainte de somn, las ecranul deoparte.',
+    'Am timp și pentru joacă afară, citit și prieteni.',
+    'Respect timpul stabilit cu părinții.']),
+ {level:6,html:()=>talk('Ce vă place să faceți <b>fără ecran</b>?','','happy')},
+ messageSlide(6,'Cel mai important','Dacă ai greșit deja, <b>spune oricum.</b><br>Nu e vina ta că cineva a încercat să te păcălească.<br>Un adult de încredere te ajută.',`<div style="width:210px">${robot()}</div>`),
+ listSlide(6,'Încă 3 sfaturi pentru tine',[
+    '<b>Nu tot ce vezi e adevărat.</b> Pozele și filmulețele pot fi trucate. Dacă nu ești sigur, întreabă un adult.',
+    '<b>Atenție la reclame!</b> Cine laudă un produs poate fi plătit pentru asta. Nu cumperi nimic fără să întrebi.',
+    '<b>Spune NU provocărilor periculoase.</b> Chiar dacă „toți au făcut-o”, nu faci ceva care te poate răni.']),
+ {level:6,steps:3,sound:'badge',enter:()=>confetti(160),html:()=>`<div class="center" style="height:100%;gap:30px">
+    <div class="diploma"><h1>Sunteți Exploratori Digitali!</h1>
+      <div class="row5">${LEVELS.slice(0,5).map((l,i)=>`<figure style="animation-delay:${.3+i*.35}s">${badgeSVG(l)}<figcaption>${l.badge}</figcaption></figure>`).join('')}</div></div>
+    <div style="display:flex;align-items:center;gap:50px"><div style="width:190px">${robot('happy')}</div>
+      <div class="chant">${POWERS.map((p,i)=>`<b data-s="${i+1}" style="background:${p.c}">${p.t}</b>`).join('')}</div></div></div>`,
+  onStep:(k,fwd)=>{if(k===3&&fwd){confetti(180);play('badge')}}}
+);
+
+function netSVG(){
+  const p=[[110,90],[380,50],[650,100],[200,250],[540,260],[90,380],[380,370],[670,370]];
+  const e=[[0,1],[1,2],[0,3],[1,3],[1,4],[2,4],[3,4],[3,5],[3,6],[4,6],[4,7],[5,6],[6,7],[2,7]];
+  return svg('0 0 760 430',e.map(([a,b])=>`<line x1="${p[a][0]}" y1="${p[a][1]}" x2="${p[b][0]}" y2="${p[b][1]}"/>`).join('')+
+    p.map(([x,y],i)=>`<g transform="translate(${x-48} ${y-48})"><circle cx="48" cy="48" r="48" fill="#fff" stroke="#14213D" stroke-width="5"/><g transform="translate(13 13) scale(.7)">${ICON[['phone','server','friend','router','server','phone','antenna','friend'][i]].replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></g>`).join(''),'net');
+}
+
+/* =====================================================================
+   STARE
+   ===================================================================== */
+const KEY='explorator-digital-v1';
+const fresh=()=>({i:0,k:0,name:'',badges:[],sound:true,t0:0,elapsed:0,votes:{},hearts:3});
+let S=fresh();
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Number.isInteger(d.i))S={...S,...d}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const $=s=>document.querySelector(s);
+const screen=$('#screen');
+let slideEl=null, timers=[];
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+
+/* =====================================================================
+   SUNET (generat în browser, fără fișiere)
+   ===================================================================== */
+let AC=null;
+function tone(f,at,dur,type='triangle',vol=.16,to){
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;
+  o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.05);
+}
+function play(name){
+  if(!S.sound||!navigator.userActivation?.hasBeenActive)return;
+  try{
+    AC=AC||new AudioContext();AC.resume();
+    if(name==='pop')tone(420,0,.12,'sine',.14,820);
+    if(name==='whoosh')tone(200,0,.45,'sawtooth',.05,900);
+    if(name==='good'){tone(660,0,.16);tone(880,.13,.3)}
+    if(name==='wrong'){tone(330,0,.2,'sine',.14);tone(247,.18,.35,'sine',.14)}
+    if(name==='tick')tone(600,0,.15,'square',.07)
+    if(name==='level'){[392,523,659].forEach((f,i)=>tone(f,i*.11,.22))}
+    if(name==='badge'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.28));tone(1319,.55,.7)}
+  }catch(e){}
+}
+
+/* =====================================================================
+   ANIMAȚII
+   ===================================================================== */
+function confetti(n=130){
+  const colors=['#FFC933','#D62828','#178A4C','#4C8DF6','#7B52D6','#FF8A3D'];
+  for(let i=0;i<n;i++){
+    const c=document.createElement('i');c.className='confetti';
+    c.style.cssText=`left:${Math.random()*1600}px;background:${colors[i%6]};--dx:${(Math.random()-.5)*300}px;animation-duration:${2+Math.random()*2.2}s;animation-delay:${Math.random()*.7}s`;
+    slideEl.appendChild(c);c.addEventListener('animationend',()=>c.remove());
+  }
+}
+const centerOf=st=>st.offsetLeft+st.offsetWidth/2;
+function movePacket(p,a,b,ms){
+  const w=p.offsetWidth/2;
+  return p.animate([
+    {left:centerOf(a)-w+'px',transform:'translateY(0) rotate(0)',opacity:1},
+    {transform:'translateY(-90px) rotate(-12deg)',opacity:1,offset:.5},
+    {left:centerOf(b)-w+'px',transform:'translateY(0) rotate(0)',opacity:1}
+  ],{duration:ms,easing:'ease-in-out',fill:'forwards'});
+}
+function hit(st){st.classList.remove('hit');void st.offsetWidth;st.classList.add('hit')}
+function travel(from,to){
+  const chain=slideEl.querySelector('#chain'),st=chain.querySelectorAll('.stop');
+  play('whoosh');
+  movePacket(chain.querySelector('.packet'),st[from],st[to],900).onfinish=()=>hit(st[to]);
+}
+function loopPackets(){
+  const el=slideEl,chain=el.querySelector('#chain'),st=chain.querySelectorAll('.stop'),p=chain.querySelector('.packet');
+  let n=1,j=0;
+  (function hop(){
+    if(el!==slideEl)return;
+    p.innerHTML=packetPiece(n);
+    movePacket(p,st[j],st[j+1],700).onfinish=()=>{
+      hit(st[j+1]);j++;
+      if(j===st.length-1){j=0;n=n%6+1}
+      later(hop,250);
+    };
+  })();
+}
+
+/* =====================================================================
+   HARTĂ
+   ===================================================================== */
+function mapHTML(sl){
+  const road='M 90 760 C 140 700 160 660 210 650 S 380 420 450 420 S 620 640 700 640 S 850 390 930 390 S 1090 610 1170 610 S 1340 380 1420 380';
+  return `<div class="slide map"><h2>Harta misiunii</h2>
+    ${svg('0 0 1600 830',`<path class="road" d="${road}"/><path class="dash" d="${road}"/>`)}
+    ${LEVELS.map(l=>{const done=l.id<6&&S.badges.includes(l.id);return `<button type="button" class="node${done?' done':''}${sl.next===l.id?' next':''}" style="left:${l.x}px;top:${l.y}px" data-level="${l.id}">
+      <span class="disc">${ICON[l.icon]}</span><span class="lbl">${l.id<6?l.id+'. ':''}${l.title}</span></button>`}).join('')}
+    <div class="walker" id="walker">${robot()}</div>
+    <button type="button" class="reset" id="reset">Atelier nou</button></div>`;
+}
+function walk(sl){
+  const w=slideEl.querySelector('#walker'),to=LEVELS[sl.next-1],from=sl.next>1?LEVELS[sl.next-2]:{x:100,y:770};
+  w.style.left=from.x+'px';w.style.top=from.y+'px';
+  later(()=>{w.style.left=to.x+'px';w.style.top=to.y+'px'},500);
+}
+
+/* =====================================================================
+   NAVIGARE
+   ===================================================================== */
+let returnTo=null;
+
+function applySteps(fwd){
+  const sl=SLIDES[S.i];
+  slideEl.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('on',+e.dataset.s<=S.k));
+  sl.onStep?.(S.k,fwd,slideEl);
+  if(sl.vote)showVote(sl,S.k,fwd,slideEl);
+}
+function render(){
+  timers.forEach(clearTimeout);timers=[];
+  const sl=SLIDES[S.i];
+  if(sl.map){
+    screen.innerHTML=mapHTML(sl);slideEl=screen.firstElementChild;walk(sl);
+  }else if(sl.badge){
+    const l=LEVELS[sl.badge-1];
+    if(!S.badges.includes(l.id))S.badges.push(l.id);
+    screen.innerHTML=`<div class="slide"><div class="center" style="height:100%;gap:22px"><h2 class="h">Ați câștigat o insignă!</h2>
+      <div style="display:flex;align-items:center;gap:60px"><div class="badge">${badgeSVG(l)}</div><div style="width:260px">${robot('happy')}</div></div>
+      <p class="card sun" style="font-family:var(--display);font-size:62px">${l.badge}</p></div></div>`;
+    slideEl=screen.firstElementChild;confetti();play('badge');
+  }else{
+    screen.innerHTML=`<div class="slide">${sl.html()}</div>`;slideEl=screen.firstElementChild;
+    sl.enter?.();applySteps(false);
+    if(sl.hearts){drawHearts();if(!S.hearts)showRefill()}
+    if(sl.sound)play(sl.sound);
+  }
+  $('#bPrev').disabled=S.i===0&&S.k===0;
+  $('#bNext').disabled=S.i===SLIDES.length-1&&S.k>=(sl.steps||0);
+  renderShelf();tick();save();
+}
+function renderShelf(){
+  $('#shelf').innerHTML=LEVELS.slice(0,5).map(l=>S.badges.includes(l.id)?`<span class="got" title="${l.badge}">${badgeSVG(l)}</span>`:`<span title="${l.badge}"></span>`).join('');
+}
+/* ---------- vot cu cartonașe, numărătoare, inimi ---------- */
+function vote(choice){
+  const sl=SLIDES[S.i];
+  if(!sl.vote||S.k>0||slideEl.querySelector('.refill'))return;
+  const first=!S.votes[sl.vote];
+  S.votes[sl.vote]=choice;S.k=1;
+  if(first&&sl.hearts&&choice!==sl.correct)S.hearts=Math.max(0,S.hearts-1);
+  applySteps(true);save();$('#bPrev').disabled=false;
+  if(first&&sl.hearts&&choice!==sl.correct){drawHearts(true);if(!S.hearts)later(showRefill,2600)}
+}
+function showVote(sl,k,fwd,el){
+  const box=el.querySelector('.vq'),pick=S.votes[sl.vote];
+  box.classList.toggle('revealed',k>0);
+  box.querySelectorAll('.vote').forEach(b=>b.classList.toggle('picked',k>0&&b.dataset.vote===pick));
+  box.querySelector('.fb').textContent=k&&pick?(pick===sl.correct?'Corect! Bravo!':'Aproape! Hai să vedem de ce.'):'';
+  if(k&&fwd){
+    if(pick&&pick!==sl.correct)play('wrong');
+    else{play('good');if(pick)confetti(45)}
+  }
+}
+let counting=false;
+function countdown(){
+  if(counting||!SLIDES[S.i].vote||S.k>0)return;
+  counting=true;
+  const el=slideEl,o=document.createElement('div');o.className='countdown';$('#stage').appendChild(o);
+  const seq=['3','2','1','SUS!'];let j=0;
+  (function step(){
+    if(el!==slideEl||j===seq.length){o.remove();counting=false;return}
+    o.innerHTML=`<b>${seq[j]}</b>`;play(j===3?'good':'tick');j++;
+    setTimeout(step,j===seq.length?1100:900);
+  })();
+}
+const HEART=full=>`<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15.500 1 12 1 7a5.500 5.500 0 0 1 11-1.500A5.500 5.500 0 0 1 23 7c0 5-4 8.500-11 14z" fill="${full?'#E5383B':'#fff'}" stroke="#14213D" stroke-width="1.800"/></svg>`;
+function drawHearts(justLost){
+  const h=slideEl.querySelector('.hearts');if(!h)return;
+  h.innerHTML=[0,1,2].map(i=>HEART(i<S.hearts)).join('');
+  h.setAttribute('aria-label',`Inimi rămase: ${S.hearts} din 3`);
+  if(justLost)h.children[S.hearts]?.classList.add('lost');
+}
+function showRefill(){
+  if(!slideEl.querySelector('.hearts')||slideEl.querySelector('.refill'))return;
+  const d=document.createElement('div');d.className='refill';
+  d.innerHTML=`<h2>Ați rămas fără inimi!</h2><p>STOP · BLOCHEAZĂ · SPUNE</p><h2 style="font-size:44px">Spuneți-le împreună, cu gesturile, ca să primiți inimile înapoi.</h2><button type="button" class="name sun" data-refill style="color:#14213D">Primim inimile înapoi</button>`;
+  slideEl.appendChild(d);
+}
+function refill(){
+  S.hearts=3;slideEl.querySelector('.refill')?.remove();drawHearts();play('badge');save();
+}
+
+function next(){
+  const sl=SLIDES[S.i];
+  if(slideEl.querySelector('.refill')){refill();return}
+  if(S.k<(sl.steps||0)){S.k++;play('pop');applySteps(true);save();
+    $('#bNext').disabled=S.i===SLIDES.length-1&&S.k>=sl.steps;$('#bPrev').disabled=false;return}
+  if(S.i<SLIDES.length-1){S.i++;S.k=0;returnTo=null;play('pop');render()}
+}
+function prev(){
+  if(S.k>0){S.k--;applySteps(false);save();$('#bNext').disabled=false;$('#bPrev').disabled=S.i===0&&S.k===0;return}
+  if(S.i>0){S.i--;S.k=SLIDES[S.i].steps||0;render()}
+}
+function jump(i){S.i=i;S.k=0;render()}
+function openMap(){
+  if(SLIDES[S.i].map){if(returnTo!==null){const r=returnTo;returnTo=null;jump(r)}return}
+  returnTo=S.i;
+  /* harta cu următorul nivel nejucat după cel curent */
+  const lv=SLIDES[S.i].level;
+  const idx=SLIDES.findIndex(s=>s.map&&s.next===Math.min(6,Math.max(1,SLIDES[S.i].badge?lv+1:lv||1)));
+  const keep=returnTo;jump(idx);returnTo=keep;
+}
+
+/* ---------- cronometru ---------- */
+const running=()=>S.t0>0;
+const seconds=()=>Math.floor((S.elapsed+(running()?Date.now()-S.t0:0))/1000);
+function tick(){
+  const t=$('#timer'),s=seconds();
+  if(!running()&&!s){t.textContent='▶ Cronometru';t.classList.remove('late');return}
+  const lv=SLIDES[S.i].level,end=lv?LEVELS[lv-1].end:3;
+  t.textContent=`${running()?'':'⏸ '}${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · țintă ${end}:00`;
+  t.classList.toggle('late',s>end*60);
+}
+setInterval(tick,1000);
+
+/* ---------- comenzi ---------- */
+function toggleSound(){S.sound=!S.sound;$('#bSound').textContent='Sunet: '+(S.sound?'da':'nu');save()}
+function toggleFull(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
+$('#bNext').onclick=next;$('#bPrev').onclick=prev;$('#bMap').onclick=openMap;
+$('#bSound').onclick=toggleSound;$('#bFull').onclick=toggleFull;
+$('#bSound').textContent='Sunet: '+(S.sound?'da':'nu');
+$('#timer').onclick=()=>{if(running()){S.elapsed+=Date.now()-S.t0;S.t0=0}else S.t0=Date.now();tick();save()};
+
+/* butoanele nu păstrează focusul, ca telecomanda și spațiul să meargă mereu „Înainte” */
+document.addEventListener('mouseup',()=>document.activeElement?.blur?.());
+
+let resetArmed=false;
+screen.addEventListener('click',e=>{
+  const v=e.target.closest('[data-vote]');
+  if(v){vote(v.dataset.vote);return}
+  if(e.target.closest('[data-count]')){countdown();return}
+  if(e.target.closest('[data-refill]')){refill();return}
+  const n=e.target.closest('[data-name]');
+  if(n){S.name=n.dataset.name;play('good');screen.querySelectorAll('.name').forEach(b=>b.classList.toggle('sel',b===n));
+    screen.querySelector('.rn').textContent=S.name;save();return}
+  const l=e.target.closest('[data-level]');
+  if(l){returnTo=null;jump(SLIDES.findIndex(s=>s.level===+l.dataset.level&&!s.map));return}
+  const r=e.target.closest('#reset');
+  if(r){
+    if(!resetArmed){resetArmed=true;r.textContent='Sigur? Apasă din nou';setTimeout(()=>{resetArmed=false;r.textContent='Atelier nou'},3000);return}
+    resetArmed=false;const snd=S.sound;S=fresh();S.sound=snd;returnTo=null;render();
+  }
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k==='.'||k==='b'){$('#black').classList.toggle('on');e.preventDefault();return}
+  if($('#black').classList.contains('on')){$('#black').classList.remove('on');e.preventDefault();return}
+  if((k===' '||k==='enter')&&e.target.closest?.('button'))return;
+  if(['arrowright','pagedown',' ','enter'].includes(k)){e.preventDefault();if(!e.repeat)next()}
+  else if(['arrowleft','pageup','backspace'].includes(k)){e.preventDefault();if(!e.repeat)prev()}
+  else if(k==='h'||k==='m')openMap();
+  else if(k==='s')toggleSound();
+  else if(k==='r')vote('red');
+  else if(k==='v')vote('green');
+  else if(k==='c')countdown();
+  else if(k==='f')toggleFull();
+});
+
+function fit(){
+  const s=Math.min(innerWidth/1600,innerHeight/900);
+  $('#stage').style.transform=`translate(-50%,-50%) scale(${s})`;
+}
+addEventListener('resize',fit);fit();
+
+if(S.i>=SLIDES.length)S=fresh();
+render();
+</script>
+</body>
+</html>
