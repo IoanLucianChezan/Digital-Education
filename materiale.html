@@ -87,7 +87,7 @@ h1,h2,h3{font-family:var(--display);line-height:1.15}
   <button type="button" data-print="cartonase">Cartonașe (14 pagini)</button>
   <button type="button" data-print="etichete">Etichete roluri (4)</button>
   <button type="button" data-print="poza">Poza cu animale (4)</button>
-  <button type="button" data-print="diplome">Diplome (13)</button>
+  <button type="button" data-print="diplome">Diplome (14)</button>
   <label><input type="checkbox" id="eco"> Cartonașe cu mai puțină cerneală</label>
   <p>În fereastra de printare alege: hârtie A4, color, scară 100% (dimensiune reală), margini „Fără” sau „Implicite”, grafică de fundal activată.</p>
 </div>
@@ -194,7 +194,7 @@ const photoPages=[1,2,3,4].map(t=>page('photopage',`<h2>Poza care călătorește
   <div class="grid6">${[0,1,2,3,4,5].map(i=>{const c=i%3,r=(i/3)|0,side=c===2?'right':'left';return `<div class="pz"><div style="position:absolute;left:${(-c*63.3333).toFixed(3)}mm;top:${-r*71.25}mm;width:190mm;height:142.5mm">${PICTURE.replace('<svg ','<svg style="width:190mm;height:142.5mm;display:block" ')}</div><i style="${side}:3mm;${r?'bottom':'top'}:3mm">${i+1}</i><u style="${side}:19mm;${r?'bottom':'top'}:6.5mm">Echipa ${t}</u></div>`}).join('')}</div>
   <p>Taie pe liniile punctate. Pune cele 6 bucăți într-un plic pe care scrii „Echipa ${t}”. Plicul merge la copilul care este Telefonul.</p>`));
 
-/* 4. Diplome: 26 (25 + 1 de rezervă), câte 2 pe pagină */
+/* 4. Diplome: 28 (25 + 3 de rezervă), câte 2 pe pagină */
 const POW=[['STOP','#D62828'],['BLOCHEAZĂ','#14213D'],['SPUNE','#178A4C']];
 const diploma=`<div class="dipcut"><div class="dip">
   <div><h1>Diplomă de Explorator Digital</h1><p class="sub">Se acordă pentru curaj, atenție și alegeri istețe pe internet:</p></div>
@@ -204,13 +204,13 @@ const diploma=`<div class="dipcut"><div class="dip">
   <div class="sign"><span>Data: ______________</span><span>Semnătura: ______________</span></div>
   <div class="dschool">Școala Gimnazială „Alexandru Vaida – Voevod” · clasa a III-a D · 2026</div>
 </div></div>`;
-const diplomaPages=Array(13).fill(page('dips',diploma+diploma));
+const diplomaPages=Array(14).fill(page('dips',diploma+diploma));
 
 document.getElementById('doc').innerHTML=
   section('cartonase','Cartonașe: 28 roșii și 28 verzi. Ideal pe hârtie groasă.',cardPages)+
   section('etichete','Etichete cu rolurile: 8 pe echipă (6 roluri + 2 cabluri în plus)',labelPages)+
   section('poza','Poza cu 3 animale: o foaie pentru fiecare echipă',photoPages)+
-  section('diplome','Diplome: 26',diplomaPages);
+  section('diplome','Diplome: 28',diplomaPages);
 document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{document.body.dataset.only=b.dataset.print;window.print()});
 addEventListener('afterprint',()=>delete document.body.dataset.only);
 document.getElementById('eco').onchange=e=>document.body.classList.toggle('eco',e.target.checked);
