@@ -67,21 +67,8 @@ h1,h2,h3{font-family:var(--display);line-height:1.15}
 .rulesline{display:flex;align-items:center;gap:4mm}
 .rulesline .rb{width:20mm}
 .rulesline b{font-family:var(--display);font-size:5.4mm;color:#fff;border-radius:99px;padding:1.5mm 5mm}
+.dschool{font-size:3.6mm;font-weight:800;color:var(--muted)}
 .sign{display:flex;justify-content:space-between;width:100%;font-size:4mm;padding:0 6mm}
-
-/* fișa pentru părinți */
-.sheet{padding:11mm 14mm;font-size:3.75mm;line-height:1.38;display:flex;flex-direction:column;gap:3.6mm;font-weight:600}
-.sheet header{display:flex;gap:5mm;align-items:center}
-.sheet header .rb{width:21mm;flex:none}
-.sheet h1{font-size:7.4mm}
-.sheet h2{font-size:4.9mm;border-bottom:.6mm solid var(--sun);padding-bottom:.8mm;margin-bottom:1.6mm}
-.sheet ul{margin:0;padding-left:5mm}
-.sheet li{margin-bottom:.8mm}
-.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm}
-.three div{border:.6mm solid var(--ink);border-radius:3mm;padding:2.4mm 3mm}
-.three b{font-family:var(--display);font-size:5mm;display:block}
-.help{background:#FFF1B8;border-radius:3mm;padding:3mm 4mm}
-.src{font-size:2.9mm;color:var(--muted);margin-top:auto}
 
 @media print{
   body{background:#fff}
@@ -90,7 +77,7 @@ h1,h2,h3{font-family:var(--display);line-height:1.15}
   #doc>section:last-of-type .page:last-child{break-after:auto}
   body[data-only] #doc>section{display:none}
   body[data-only="cartonase"] #doc>#cartonase,body[data-only="etichete"] #doc>#etichete,body[data-only="poza"] #doc>#poza,
-  body[data-only="diplome"] #doc>#diplome,body[data-only="parinti"] #doc>#parinti{display:block}
+  body[data-only="diplome"] #doc>#diplome{display:block}
   body[data-only] .page:last-child{break-after:auto}
 }
 </style>
@@ -101,9 +88,8 @@ h1,h2,h3{font-family:var(--display);line-height:1.15}
   <button type="button" data-print="etichete">Etichete roluri (4)</button>
   <button type="button" data-print="poza">Poza cu animale (4)</button>
   <button type="button" data-print="diplome">Diplome (13)</button>
-  <button type="button" data-print="parinti">Fișa părinți (1)</button>
   <label><input type="checkbox" id="eco"> Cartonașe cu mai puțină cerneală</label>
-  <p>În fereastra de printare alege: hârtie A4, color, scară 100% (dimensiune reală), margini „Fără” sau „Implicite”, grafică de fundal activată. La fișa pentru părinți pune 25 de copii.</p>
+  <p>În fereastra de printare alege: hârtie A4, color, scară 100% (dimensiune reală), margini „Fără” sau „Implicite”, grafică de fundal activată.</p>
 </div>
 <main id="doc"></main>
 
@@ -216,52 +202,19 @@ const diploma=`<div class="dipcut"><div class="dip">
   <div class="badges">${LEVELS.slice(0,5).map(l=>`<figure>${badgeSVG(l)}<figcaption>${l.badge}</figcaption></figure>`).join('')}</div>
   <div class="rulesline"><div class="rb">${robot('happy')}</div>${POW.map(([w,c])=>`<b style="background:${c}">${w}</b>`).join('')}<div class="rb" style="visibility:hidden"></div></div>
   <div class="sign"><span>Data: ______________</span><span>Semnătura: ______________</span></div>
+  <div class="dschool">Școala Gimnazială „Alexandru Vaida – Voevod” · clasa a III-a D · 2026</div>
 </div></div>`;
 const diplomaPages=Array(13).fill(page('dips',diploma+diploma));
-
-/* 5. Fișa pentru părinți (o pagină) */
-const parentPage=page('sheet',`
-  <header><div class="rb">${robot()}</div><div><h1>Copilul dumneavoastră este Explorator Digital</h1>
-    <p>Fișă pentru părinți · atelier de Educație Digitală, clasa a III-a</p></div></header>
-  <section><h2>Ce am învățat</h2>
-    <p>Cum călătorește un mesaj, ce informații nu spunem necunoscuților, cum arată o parolă bună și cum recunoaștem o situație nesigură pe WhatsApp și în jocuri precum Roblox sau Minecraft.</p></section>
-  <div class="three">
-    <div><b style="color:#D62828">STOP</b>Nu răspund, nu apăs, nu trimit.</div>
-    <div><b>BLOCHEAZĂ</b>Blochez persoana sau închid.</div>
-    <div><b style="color:#178A4C">SPUNE</b>Arăt unui adult de încredere.</div>
-  </div>
-  <section><h2>Vorbiți acasă, fără să speriați</h2><ul>
-    <li>Întrebați: „Ce jocuri îți plac? Cu cine te joci? Îmi arăți?” Jucați-vă împreună câteva minute.</li>
-    <li>Întrebați: „Ce faci dacă un necunoscut îți cere parola sau o poză?” Ascultați răspunsul până la capăt.</li>
-    <li>Promiteți-i că nu îl certați dacă vă spune ce s-a întâmplat, chiar dacă a greșit. Dacă se teme că rămâne fără telefon, poate alege să tacă.</li>
-    <li>Stabiliți împreună reguli pentru timpul la ecran: pauze, fără ecran la masă și înainte de somn.</li></ul></section>
-  <section><h2>WhatsApp</h2><ul>
-    <li>Vârsta minimă este de 13 ani (în UE a fost coborâtă de la 16 în 2024). Dacă copilul mai mic folosește totuși aplicația, are nevoie de supraveghere atentă.</li>
-    <li>În martie 2026, WhatsApp a anunțat conturi administrate de părinți pentru copiii sub 13 ani, introduse treptat. Verificați dacă sunt disponibile la dumneavoastră.</li>
-    <li><b>Grupuri:</b> Setări › Confidențialitate › Grupuri › „Contactele mele”. Astfel, doar cei din agendă îl pot adăuga direct în grupuri. Traseul poate diferi între versiuni.</li></ul></section>
-  <section><h2>Jocuri online (Roblox, Minecraft și altele)</h2><ul>
-    <li>Căutați în joc și pe telefon opțiunile de control parental. Limitați chatul și mesajele de la necunoscuți.</li>
-    <li>Protejați cumpărăturile cu parolă și nu lăsați cardul disponibil fără aprobarea dumneavoastră.</li>
-    <li>Instalați jocuri, moduri și aplicații doar împreună și numai din surse sigure.</li>
-    <li>Arătați-i cum se blochează și cum se raportează un jucător.</li></ul></section>
-  <section><h2>Dacă se întâmplă ceva</h2><ul>
-    <li>Rămâneți calm și lăudați-l că v-a spus. Nu dați vina pe copil.</li>
-    <li>Păstrați dovezile (capturi de ecran) înainte să blocați persoana, apoi raportați-o în aplicație.</li>
-    <li>Dacă un adult necunoscut insistă, cere poze, întâlniri sau secrete, ori amenință, anunțați Poliția. În caz de urgență sunați la <b>112</b>.</li></ul></section>
-  <div class="help"><b>Telefonul Copilului: 116 111</b>, apel gratuit, pentru copii care au nevoie să vorbească cu cineva. Program și detalii: telefonulcopilului.ro</div>
-  <p class="src">Surse consultate în decembrie 2026: telefonulcopilului.ro; better-internet-for-kids.europa.eu (ghidul WhatsApp); blog.whatsapp.com (setările pentru grupuri); techcrunch.com, 11 martie 2026 (conturile administrate de părinți).</p>`);
 
 document.getElementById('doc').innerHTML=
   section('cartonase','Cartonașe: 28 roșii și 28 verzi. Ideal pe hârtie groasă.',cardPages)+
   section('etichete','Etichete cu rolurile: 8 pe echipă (6 roluri + 2 cabluri în plus)',labelPages)+
   section('poza','Poza cu 3 animale: o foaie pentru fiecare echipă',photoPages)+
-  section('diplome','Diplome: 26',diplomaPages)+
-  section('parinti','Fișa pentru părinți: printează 25 de copii',[parentPage]);
-
+  section('diplome','Diplome: 26',diplomaPages);
 document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{document.body.dataset.only=b.dataset.print;window.print()});
 addEventListener('afterprint',()=>delete document.body.dataset.only);
 document.getElementById('eco').onchange=e=>document.body.classList.toggle('eco',e.target.checked);
-/* pentru verificare: materiale.html#parinti arată la printare doar secțiunea aleasă */
+/* pentru verificare: materiale.html#diplome arată la printare doar secțiunea aleasă */
 if(location.hash)document.body.dataset.only=location.hash.slice(1);
 </script>
 </body>
